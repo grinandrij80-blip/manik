@@ -307,10 +307,24 @@ public final class ExtraManiacs {
 
     // --------------------------------------------------------------- candles
     private static final class Candle {
-        ServerLevel level; BlockPos pos; UUID owner; int lvl = 1; float burned; long next;
+        UUID id = UUID.randomUUID(); ServerLevel level; BlockPos pos; UUID owner; int lvl = 1; float burned; long next;
     }
     private static final Map<UUID, Candle> CANDLES = new HashMap<>();
     private static final Map<UUID, long[]> BLOW = new HashMap<>(); // player -> {tick opened}
+
+    public static final int MAX_CANDLE_ENERGY = 7;
+
+    /** Every candle costs its level in energy (E); the map allows 7 E in total. */
+    public static int candleEnergy() {
+        int sum = 0;
+        for (Candle c : CANDLES.values()) sum += c.lvl;
+        return sum;
+    }
+
+    /** Above 3 E the angel burns 4% more flight stamina per extra E. */
+    public static double staminaDrain() {
+        return 1.0D + 0.04D * Math.max(0, candleEnergy() - 3);
+    }
 
     private static double candleRadius(int lvl) {
         return lvl == 1 ? 1.0D : lvl == 4 ? 3.0D : 2.0D;
@@ -332,8 +346,8 @@ public final class ExtraManiacs {
     public static void placeCandle(ServerPlayer p, BlockPos pos, ItemStack stack) {
         if (!activeManiac(p, ManiacTypes.ANGEL) || StaminaManager.isDisabled(p)) return;
         if (p.getCooldowns().isOnCooldown(stack)) return;
-        if (CANDLES.containsKey(p.getUUID())) {
-            p.displayClientMessage(Component.literal("Свічка вже стоїть: можна лише покращити її (ПКМ по ній)."), true);
+        if (candleEnergy() + 1 > MAX_CANDLE_ENERGY) {
+            p.displayClientMessage(Component.literal("Ліміт енергії свічок: " + candleEnergy() + "/" + MAX_CANDLE_ENERGY + "."), true);
             return;
         }
         ServerLevel level = (ServerLevel) p.level();
@@ -345,10 +359,10 @@ public final class ExtraManiacs {
         level.setBlock(pos, candleState(1), 3);
         Candle c = new Candle();
         c.level = level; c.pos = pos.immutable(); c.owner = p.getUUID(); c.next = serverTicks + 20;
-        CANDLES.put(p.getUUID(), c);
+        CANDLES.put(c.id, c);
         p.getCooldowns().addCooldown(stack, CANDLE_ITEM_COOLDOWN);
         Sfx.at(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.FIRECHARGE_USE, 0.8F, 1.2F);
-        p.displayClientMessage(Component.literal("Свічку запалено (рівень 1). Перезарядка: 60 с."), true);
+        p.displayClientMessage(Component.literal("Свічку запалено (1 Е). Енергія свічок: " + candleEnergy() + "/" + MAX_CANDLE_ENERGY + ". Перезарядка: 60 с."), true);
     }
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
@@ -371,13 +385,17 @@ public final class ExtraManiacs {
                 p.displayClientMessage(Component.literal("Свічка вже на максимальному рівні."), true);
                 return;
             }
+            if (candleEnergy() + 1 > MAX_CANDLE_ENERGY) {
+                p.displayClientMessage(Component.literal("Ліміт енергії свічок: " + candleEnergy() + "/" + MAX_CANDLE_ENERGY + "."), true);
+                return;
+            }
             c.lvl++;
             c.burned = 0;
             c.level.setBlock(c.pos, candleState(c.lvl), 3);
             p.getCooldowns().addCooldown(stack, CANDLE_ITEM_COOLDOWN);
             Sfx.at(c.level, c.pos.getX() + 0.5, c.pos.getY() + 0.5, c.pos.getZ() + 0.5,
                     SoundEvents.FIRECHARGE_USE, 1.0F, 0.8F + c.lvl * 0.1F);
-            p.displayClientMessage(Component.literal("Свічка покращена до рівня " + c.lvl + "."), true);
+            p.displayClientMessage(Component.literal("Свічка покращена до рівня " + c.lvl + " (" + c.lvl + " Е). Енергія свічок: " + candleEnergy() + "/" + MAX_CANDLE_ENERGY + "."), true);
             return;
         }
         if (isTarget(p) && p.position().distanceTo(Vec3.atCenterOf(c.pos)) <= 4.5D) {
@@ -402,7 +420,7 @@ public final class ExtraManiacs {
         if (c.level.getBlockState(c.pos).is(Blocks.CANDLE)) c.level.setBlock(c.pos, Blocks.AIR.defaultBlockState(), 3);
         if (sound) Sfx.at(c.level, c.pos.getX() + 0.5, c.pos.getY() + 0.5, c.pos.getZ() + 0.5,
                 SoundEvents.FIRE_EXTINGUISH, 1.0F, 1.0F);
-        CANDLES.remove(c.owner);
+        CANDLES.remove(c.id);
     }
 
     public static boolean onBlockBreak(BlockEvent.BreakEvent event) {
@@ -411,7 +429,7 @@ public final class ExtraManiacs {
 
     private static void tickCandles(MinecraftServer server) {
         for (Candle c : new ArrayList<>(CANDLES.values())) {
-            if (!c.level.getBlockState(c.pos).is(Blocks.CANDLE)) { CANDLES.remove(c.owner); continue; }
+            if (!c.level.getBlockState(c.pos).is(Blocks.CANDLE)) { CANDLES.remove(c.id); continue; }
             Vec3 center = Vec3.atCenterOf(c.pos);
             if (serverTicks % 4 == 0) {
                 c.level.sendParticles(ParticleTypes.FLAME, center.x, center.y - 0.1 + c.lvl * 0.05, center.z, 1, 0.05, 0.02, 0.05, 0.0);
@@ -438,6 +456,10 @@ public final class ExtraManiacs {
     // ------------------------------------------------------------------- bow
     public static void shootBow(ServerPlayer p, ItemStack stack) {
         if (!activeManiac(p, ManiacTypes.ANGEL) || StaminaManager.isDisabled(p)) return;
+        if (!(p.getAbilities().flying && !p.onGround())) {
+            p.displayClientMessage(Component.literal("Ангел стріляє лише в польоті."), true);
+            return;
+        }
         if (p.getCooldowns().isOnCooldown(stack)) return;
         ServerLevel level = (ServerLevel) p.level();
         Vec3 from = p.getEyePosition();
@@ -620,7 +642,7 @@ public final class ExtraManiacs {
                 setFly(p, false, false);
             } else {
                 if (flying) {
-                    a.stamina -= 1.0D;
+                    a.stamina -= staminaDrain();
                     if (a.stamina <= 0.0D) {
                         a.stamina = 0.0D;
                         setFly(p, false, false);

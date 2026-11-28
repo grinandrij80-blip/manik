@@ -118,7 +118,7 @@ public final class StaminaManager {
         if (!(event.player() instanceof ServerPlayer player)) return;
         if (GameConfig.isRunning() && player.getTags().contains("manik_killer")) {
             setScale(player, ManiacTypes.scale(player));
-            setWalkSpeed(player, MANIAC_WALK_SPEED);
+            setWalkSpeed(player, ManiacTypes.walkSpeed(player));
             player.setSprinting(false);
         }
     }
@@ -146,7 +146,7 @@ public final class StaminaManager {
 
         if (killer) {
             setScale(player, ManiacTypes.scale(player));
-            setWalkSpeed(player, MANIAC_WALK_SPEED);
+            setWalkSpeed(player, ManiacTypes.walkSpeed(player));
             player.setSprinting(false);
             state.stamina = Math.min(MAX_STAMINA, state.stamina + 0.5);
         } else if (now < state.exhaustedUntil) {
@@ -225,7 +225,7 @@ public final class StaminaManager {
     public static void beginRound(ServerPlayer player) {
         boolean killer = player.getTags().contains("manik_killer");
         setScale(player, killer ? ManiacTypes.scale(player) : 1.0D);
-        setWalkSpeed(player, killer ? MANIAC_WALK_SPEED : SURVIVOR_WALK_SPEED);
+        setWalkSpeed(player, killer ? ManiacTypes.walkSpeed(player) : SURVIVOR_WALK_SPEED);
         STATES.put(player.getUUID(), new StaminaState());
         boolean canSprint = !player.getTags().contains("manik_killer");
         ManikNetwork.sendStamina(player, 100, 0, 0, false, canSprint);

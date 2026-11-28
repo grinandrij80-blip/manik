@@ -29,6 +29,12 @@ public final class ManiacTypes {
         return t == ANGEL ? 0.75D : t == BEEKEEPER ? 1.4D : 1.6D;
     }
 
+    /** Walk speed: maniacs are 12% above a survivor; the angel is 15% slower than a survivor on the ground. */
+    public static double walkSpeed(Player player) {
+        if (get(player) == ANGEL && !(player.getAbilities().flying && !player.onGround())) return 0.085D;
+        return 0.112D;
+    }
+
     public static void set(UUID id, int type) {
         TYPES.put(id, type);
     }
