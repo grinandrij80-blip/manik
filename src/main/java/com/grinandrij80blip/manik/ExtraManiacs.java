@@ -658,7 +658,7 @@ public final class ExtraManiacs {
             int pct = (int) Math.round(a.stamina / ANGEL_FLIGHT_TICKS * 100.0D);
             boolean visible = pct < 100 || flying;
             if (p.tickCount % 5 == 0 || pct != a.lastPct || visible != a.lastVisible) {
-                ManikNetwork.sendStamina(p, pct, 0, 0, visible, true);
+                ManikNetwork.sendStamina(p, pct, 0, 0, visible, false);
                 a.lastPct = pct;
                 a.lastVisible = visible;
             }
