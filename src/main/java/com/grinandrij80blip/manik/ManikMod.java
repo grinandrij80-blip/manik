@@ -68,6 +68,7 @@ public final class ManikMod {
             CarryRender.register();
             CinematicHud.register();
             WheelHud.register();
+            HayHud.register();
             HandTrapClient.register();
         }
         RegisterCommandsEvent.BUS.addListener(GameCommands::onRegisterCommands);

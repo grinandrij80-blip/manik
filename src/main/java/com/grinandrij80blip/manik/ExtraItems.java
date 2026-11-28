@@ -60,5 +60,18 @@ public final class ExtraItems {
         }
     }
 
+    /** Joke item: throw it at another player and straw flies over their screen for 4 seconds. */
+    public static final class Hay extends Item {
+        public Hay(Properties properties) { super(properties); }
+
+        @Override
+        public InteractionResult use(Level level, Player player, InteractionHand hand) {
+            if (!level.isClientSide() && player instanceof ServerPlayer sp) {
+                ExtraManiacs.throwHay(sp, player.getItemInHand(hand));
+            }
+            return InteractionResult.SUCCESS;
+        }
+    }
+
     private ExtraItems() {}
 }

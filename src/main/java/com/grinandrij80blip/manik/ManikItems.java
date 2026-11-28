@@ -65,5 +65,8 @@ public final class ManikItems {
     public static final RegistryObject<Item> HONEY_BOTTLE = ITEMS.register("honey_bottle",
             () -> new ExtraItems.Honey(new Item.Properties().setId(ITEMS.key("honey_bottle")).stacksTo(16)));
 
+    public static final RegistryObject<Item> HAY = ITEMS.register("hay",
+            () -> new ExtraItems.Hay(new Item.Properties().setId(ITEMS.key("hay")).stacksTo(4)));
+
     private ManikItems() {}
 }

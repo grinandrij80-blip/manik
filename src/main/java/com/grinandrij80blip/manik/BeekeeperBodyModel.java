@@ -26,7 +26,9 @@ public final class BeekeeperBodyModel extends EntityModel<ManiacBodyRenderState>
     }
 
     private final ModelPart leg_r;
+    private final ModelPart shin_r;
     private final ModelPart leg_l;
+    private final ModelPart shin_l;
     private final ModelPart torso;
     private final ModelPart arm_r;
     private final ModelPart fore_r;
@@ -38,7 +40,9 @@ public final class BeekeeperBodyModel extends EntityModel<ManiacBodyRenderState>
     public BeekeeperBodyModel(ModelPart root) {
         super(root);
         this.leg_r = root.getChild("leg_r");
+        this.shin_r = this.leg_r.getChild("shin_r");
         this.leg_l = root.getChild("leg_l");
+        this.shin_l = this.leg_l.getChild("shin_l");
         this.torso = root.getChild("torso");
         this.arm_r = this.torso.getChild("arm_r");
         this.fore_r = this.arm_r.getChild("fore_r");
@@ -53,19 +57,27 @@ public final class BeekeeperBodyModel extends EntityModel<ManiacBodyRenderState>
         PartDefinition root = mesh.getRoot();
         PartDefinition p_leg_r = root.addOrReplaceChild("leg_r",
                 CubeListBuilder.create()
-                        .texOffs(80, 144).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 44.0F, 24.0F)
-                        .texOffs(0, 280).addBox(-14.0F, 44.0F, -22.0F, 28.0F, 12.0F, 36.0F),
+                        .texOffs(112, 216).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 24.0F, 24.0F),
                 PartPose.offsetAndRotation(-20.0F, -32.048F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition p_shin_r = p_leg_r.addOrReplaceChild("shin_r",
+                CubeListBuilder.create()
+                        .texOffs(128, 268).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 20.0F, 24.0F)
+                        .texOffs(208, 216).addBox(-14.0F, 20.0F, -22.0F, 28.0F, 12.0F, 36.0F),
+                PartPose.offsetAndRotation(0.0F, 24.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_leg_l = root.addOrReplaceChild("leg_l",
                 CubeListBuilder.create()
-                        .texOffs(176, 144).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 44.0F, 24.0F)
-                        .texOffs(128, 280).addBox(-14.0F, 44.0F, -22.0F, 28.0F, 12.0F, 36.0F),
+                        .texOffs(336, 216).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 24.0F, 24.0F),
                 PartPose.offsetAndRotation(20.0F, -32.048F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition p_shin_l = p_leg_l.addOrReplaceChild("shin_l",
+                CubeListBuilder.create()
+                        .texOffs(224, 268).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 20.0F, 24.0F)
+                        .texOffs(0, 268).addBox(-14.0F, 20.0F, -22.0F, 28.0F, 12.0F, 36.0F),
+                PartPose.offsetAndRotation(0.0F, 24.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_torso = root.addOrReplaceChild("torso",
                 CubeListBuilder.create()
                         .texOffs(0, 0).addBox(-40.0F, -96.0F, -24.0F, 80.0F, 96.0F, 48.0F)
-                        .texOffs(0, 216).addBox(-42.0F, -36.0F, -26.0F, 84.0F, 12.0F, 52.0F)
-                        .texOffs(256, 280).addBox(-20.0F, -108.0F, -16.0F, 40.0F, 12.0F, 32.0F),
+                        .texOffs(80, 144).addBox(-42.0F, -36.0F, -26.0F, 84.0F, 12.0F, 52.0F)
+                        .texOffs(320, 268).addBox(-20.0F, -108.0F, -16.0F, 40.0F, 12.0F, 32.0F),
                 PartPose.offsetAndRotation(0.0F, -32.048F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_arm_r = p_torso.addOrReplaceChild("arm_r",
                 CubeListBuilder.create()
@@ -74,7 +86,7 @@ public final class BeekeeperBodyModel extends EntityModel<ManiacBodyRenderState>
         PartDefinition p_fore_r = p_arm_r.addOrReplaceChild("fore_r",
                 CubeListBuilder.create()
                         .texOffs(416, 0).addBox(-10.0F, 0.0F, -10.0F, 20.0F, 52.0F, 20.0F)
-                        .texOffs(272, 216).addBox(-14.0F, 48.0F, -14.0F, 28.0F, 24.0F, 28.0F),
+                        .texOffs(352, 144).addBox(-14.0F, 48.0F, -14.0F, 28.0F, 24.0F, 28.0F),
                 PartPose.offsetAndRotation(0.0F, 56.0F, 0.0F, -0.2F, 0.0F, 0.0F));
         PartDefinition p_arm_l = p_torso.addOrReplaceChild("arm_l",
                 CubeListBuilder.create()
@@ -83,17 +95,17 @@ public final class BeekeeperBodyModel extends EntityModel<ManiacBodyRenderState>
         PartDefinition p_fore_l = p_arm_l.addOrReplaceChild("fore_l",
                 CubeListBuilder.create()
                         .texOffs(0, 144).addBox(-10.0F, 0.0F, -10.0F, 20.0F, 52.0F, 20.0F)
-                        .texOffs(384, 216).addBox(-14.0F, 48.0F, -14.0F, 28.0F, 24.0F, 28.0F),
+                        .texOffs(0, 216).addBox(-14.0F, 48.0F, -14.0F, 28.0F, 24.0F, 28.0F),
                 PartPose.offsetAndRotation(0.0F, 56.0F, 0.0F, -0.2F, 0.0F, 0.0F));
         PartDefinition p_wing_r = p_torso.addOrReplaceChild("wing_r",
                 CubeListBuilder.create()
-                        .texOffs(0, 328).addBox(-64.0F, -2.0F, 0.0F, 64.0F, 4.0F, 36.0F)
-                        .texOffs(0, 368).addBox(-44.0F, -2.0F, 32.0F, 44.0F, 4.0F, 24.0F),
+                        .texOffs(0, 316).addBox(-64.0F, -2.0F, 0.0F, 64.0F, 4.0F, 36.0F)
+                        .texOffs(0, 356).addBox(-44.0F, -2.0F, 32.0F, 44.0F, 4.0F, 24.0F),
                 PartPose.offsetAndRotation(-24.0F, -72.0F, 26.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_wing_l = p_torso.addOrReplaceChild("wing_l",
                 CubeListBuilder.create()
-                        .texOffs(200, 328).addBox(0.0F, -2.0F, 0.0F, 64.0F, 4.0F, 36.0F)
-                        .texOffs(136, 368).addBox(0.0F, -2.0F, 32.0F, 44.0F, 4.0F, 24.0F),
+                        .texOffs(200, 316).addBox(0.0F, -2.0F, 0.0F, 64.0F, 4.0F, 36.0F)
+                        .texOffs(136, 356).addBox(0.0F, -2.0F, 32.0F, 44.0F, 4.0F, 24.0F),
                 PartPose.offsetAndRotation(24.0F, -72.0F, 26.0F, 0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 512, 512);
     }
@@ -130,6 +142,12 @@ public final class BeekeeperBodyModel extends EntityModel<ManiacBodyRenderState>
 
         this.leg_r.xRot = Mth.cos(cycle) * 0.8F * speed - crouch * 0.4F;
         this.leg_l.xRot = Mth.cos(cycle + (float) Math.PI) * 0.8F * speed + crouch * 0.4F;
+        this.shin_r.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, false);
+        this.shin_l.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, true);
+        if (state.airborne) {
+            this.leg_r.xRot += -0.5F;
+            this.leg_l.xRot += 0.35F;
+        }
 
         boolean wings = state.wings;
         this.wing_r.visible = wings;

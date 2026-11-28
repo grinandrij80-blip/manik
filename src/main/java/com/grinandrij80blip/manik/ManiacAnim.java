@@ -26,4 +26,16 @@ final class ManiacAnim {
     }
 
     private ManiacAnim() {}
+
+    /**
+     * Knee bend (radians, positive = foot goes backward). Lifts the foot during the forward swing of a
+     * step, bends deeply when sneaking, tucks the legs when jumping up and softens when falling.
+     */
+    public static float knee(float cycle, float speed, float crouch, boolean airborne, float vy, boolean second) {
+        float c = second ? cycle + (float) Math.PI : cycle;
+        float walk = airborne ? 0.0F : speed * (0.15F + 0.95F * Math.max(0.0F, (float) Math.sin(c)));
+        float sneak = crouch * 0.95F;
+        float air = airborne ? (vy > 0.05F ? 1.1F : 0.4F) : 0.0F;
+        return Math.min(1.7F, walk + sneak + air);
+    }
 }

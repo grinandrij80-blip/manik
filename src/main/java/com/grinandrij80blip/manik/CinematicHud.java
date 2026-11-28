@@ -23,6 +23,10 @@ public final class CinematicHud {
             mc.setScreen(new ManiacSelectScreen(val));
             return;
         }
+        if (type == 6) {
+            HayHud.start(val);
+            return;
+        }
         if (type == ManikNetwork.CINEMATIC_MENU_CLOSE) {
             if (mc.screen instanceof ManiacSelectScreen) mc.setScreen(null);
             return;

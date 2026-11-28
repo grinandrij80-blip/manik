@@ -26,7 +26,9 @@ public final class AngelBodyModel extends EntityModel<ManiacBodyRenderState> {
     }
 
     private final ModelPart leg_r;
+    private final ModelPart shin_r;
     private final ModelPart leg_l;
+    private final ModelPart shin_l;
     private final ModelPart torso;
     private final ModelPart head;
     private final ModelPart jaw;
@@ -40,7 +42,9 @@ public final class AngelBodyModel extends EntityModel<ManiacBodyRenderState> {
     public AngelBodyModel(ModelPart root) {
         super(root);
         this.leg_r = root.getChild("leg_r");
+        this.shin_r = this.leg_r.getChild("shin_r");
         this.leg_l = root.getChild("leg_l");
+        this.shin_l = this.leg_l.getChild("shin_l");
         this.torso = root.getChild("torso");
         this.head = this.torso.getChild("head");
         this.jaw = this.head.getChild("jaw");
@@ -57,15 +61,23 @@ public final class AngelBodyModel extends EntityModel<ManiacBodyRenderState> {
         PartDefinition root = mesh.getRoot();
         PartDefinition p_leg_r = root.addOrReplaceChild("leg_r",
                 CubeListBuilder.create()
-                        .texOffs(96, 68).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 32.0F, 12.0F),
+                        .texOffs(296, 68).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 16.0F, 12.0F),
                 PartPose.offsetAndRotation(-6.0F, -8.048000000000002F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition p_shin_r = p_leg_r.addOrReplaceChild("shin_r",
+                CubeListBuilder.create()
+                        .texOffs(344, 68).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 16.0F, 12.0F),
+                PartPose.offsetAndRotation(0.0F, 16.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_leg_l = root.addOrReplaceChild("leg_l",
                 CubeListBuilder.create()
-                        .texOffs(144, 68).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 32.0F, 12.0F),
+                        .texOffs(392, 68).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 16.0F, 12.0F),
                 PartPose.offsetAndRotation(6.0F, -8.048000000000002F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition p_shin_l = p_leg_l.addOrReplaceChild("shin_l",
+                CubeListBuilder.create()
+                        .texOffs(440, 68).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 16.0F, 12.0F),
+                PartPose.offsetAndRotation(0.0F, 16.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_torso = root.addOrReplaceChild("torso",
                 CubeListBuilder.create()
-                        .texOffs(192, 68).addBox(-12.0F, -32.0F, -6.0F, 24.0F, 32.0F, 12.0F)
+                        .texOffs(96, 68).addBox(-12.0F, -32.0F, -6.0F, 24.0F, 32.0F, 12.0F)
                         .texOffs(0, 68).addBox(-15.0F, -8.0F, -9.0F, 30.0F, 28.0F, 18.0F),
                 PartPose.offsetAndRotation(0.0F, -8.048000000000002F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_head = p_torso.addOrReplaceChild("head",
@@ -74,35 +86,35 @@ public final class AngelBodyModel extends EntityModel<ManiacBodyRenderState> {
                 PartPose.offsetAndRotation(0.0F, -32.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_jaw = p_head.addOrReplaceChild("jaw",
                 CubeListBuilder.create()
-                        .texOffs(32, 114).addBox(-8.0F, 0.0F, -2.0F, 16.0F, 10.0F, 12.0F),
+                        .texOffs(128, 114).addBox(-8.0F, 0.0F, -2.0F, 16.0F, 10.0F, 12.0F),
                 PartPose.offsetAndRotation(0.0F, -4.0F, -10.0F, 0.25F, 0.0F, 0.2F));
         PartDefinition p_arm_r = p_torso.addOrReplaceChild("arm_r",
                 CubeListBuilder.create()
-                        .texOffs(392, 68).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 20.0F, 8.0F),
+                        .texOffs(0, 114).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 20.0F, 8.0F),
                 PartPose.offsetAndRotation(-16.0F, -28.0F, 0.0F, 0.0F, 0.0F, 0.1F));
         PartDefinition p_fore_r = p_arm_r.addOrReplaceChild("fore_r",
                 CubeListBuilder.create()
-                        .texOffs(424, 68).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 20.0F, 8.0F),
+                        .texOffs(32, 114).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 20.0F, 8.0F),
                 PartPose.offsetAndRotation(0.0F, 20.0F, 0.0F, -0.3F, 0.0F, 0.0F));
         PartDefinition p_arm_l = p_torso.addOrReplaceChild("arm_l",
                 CubeListBuilder.create()
-                        .texOffs(456, 68).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 20.0F, 8.0F),
+                        .texOffs(64, 114).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 20.0F, 8.0F),
                 PartPose.offsetAndRotation(16.0F, -28.0F, 0.0F, 0.0F, 0.0F, -0.1F));
         PartDefinition p_fore_l = p_arm_l.addOrReplaceChild("fore_l",
                 CubeListBuilder.create()
-                        .texOffs(0, 114).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 20.0F, 8.0F),
+                        .texOffs(96, 114).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 20.0F, 8.0F),
                 PartPose.offsetAndRotation(0.0F, 20.0F, 0.0F, -0.3F, 0.0F, 0.0F));
         PartDefinition p_wing_r = p_torso.addOrReplaceChild("wing_r",
                 CubeListBuilder.create()
                         .texOffs(0, 0).addBox(-56.0F, -60.0F, 0.0F, 56.0F, 64.0F, 4.0F)
                         .texOffs(336, 0).addBox(-40.0F, -28.0F, 4.0F, 40.0F, 44.0F, 4.0F)
-                        .texOffs(264, 68).addBox(-28.0F, -8.0F, 8.0F, 28.0F, 28.0F, 4.0F),
+                        .texOffs(168, 68).addBox(-28.0F, -8.0F, 8.0F, 28.0F, 28.0F, 4.0F),
                 PartPose.offsetAndRotation(-6.0F, -24.0F, 7.2F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_wing_l = p_torso.addOrReplaceChild("wing_l",
                 CubeListBuilder.create()
                         .texOffs(120, 0).addBox(0.0F, -60.0F, 0.0F, 56.0F, 64.0F, 4.0F)
                         .texOffs(424, 0).addBox(0.0F, -28.0F, 4.0F, 40.0F, 44.0F, 4.0F)
-                        .texOffs(328, 68).addBox(0.0F, -8.0F, 8.0F, 28.0F, 28.0F, 4.0F),
+                        .texOffs(232, 68).addBox(0.0F, -8.0F, 8.0F, 28.0F, 28.0F, 4.0F),
                 PartPose.offsetAndRotation(6.0F, -24.0F, 7.2F, 0.0F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 512, 512);
     }
@@ -140,6 +152,12 @@ public final class AngelBodyModel extends EntityModel<ManiacBodyRenderState> {
         this.fore_l.xRot = -0.3F;
         this.leg_r.xRot = Mth.cos(cycle) * 0.8F * speed - crouch * 0.4F;
         this.leg_l.xRot = Mth.cos(cycle + (float) Math.PI) * 0.8F * speed + crouch * 0.4F;
+        this.shin_r.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, false);
+        this.shin_l.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, true);
+        if (state.airborne) {
+            this.leg_r.xRot += -0.5F;
+            this.leg_l.xRot += 0.35F;
+        }
 
         // Wings: folded and twitching normally, spread and flapping while flying.
         boolean flying = state.wings;

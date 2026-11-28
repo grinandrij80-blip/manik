@@ -261,6 +261,37 @@ public final class ExtraManiacs {
         }
     }
 
+    // ------------------------------------------------------------------ hay
+    public static final int HAY_SCREEN_TICKS = 4 * 20;
+    public static final double HAY_RANGE = 8.0D;
+
+    /** Hay joke: hits the player you aim at within 8 blocks and fills their screen with straw for 4 s. */
+    public static void throwHay(ServerPlayer p, ItemStack stack) {
+        if (p.getCooldowns().isOnCooldown(stack)) return;
+        Vec3 from = p.getEyePosition();
+        Vec3 end = from.add(p.getLookAngle().scale(HAY_RANGE));
+        ServerPlayer hit = null;
+        double best = Double.MAX_VALUE;
+        for (ServerPlayer t : p.level().getServer().getPlayerList().getPlayers()) {
+            if (t == p || !t.isAlive() || t.isSpectator() || t.level() != p.level()) continue;
+            var r = t.getBoundingBox().inflate(0.4).clip(from, end);
+            if (r.isPresent()) {
+                double d = from.distanceToSqr(r.get());
+                if (d < best) { best = d; hit = t; }
+            }
+        }
+        Sfx.at(p, SoundEvents.GRASS_BREAK, 1.0F, 1.2F);
+        if (hit == null) {
+            p.displayClientMessage(Component.literal("Сіно нікуди не влучило."), true);
+            return;
+        }
+        ManikNetwork.sendCinematic(hit, 6, HAY_SCREEN_TICKS);
+        hit.displayClientMessage(Component.literal("Тобі кинули сіном!"), true);
+        p.displayClientMessage(Component.literal("Влучив сіном: " + hit.getName().getString()), true);
+        p.getCooldowns().addCooldown(stack, 20);
+        if (!p.getAbilities().instabuild) stack.shrink(1);
+    }
+
     // ---------------------------------------------------------------- honey
     public static void drinkHoney(ServerPlayer p, ItemStack stack) {
         Sfx.at(p, SoundEvents.HONEY_DRINK, 1.0F, 1.0F);

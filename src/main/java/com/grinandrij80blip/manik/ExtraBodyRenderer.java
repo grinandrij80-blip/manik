@@ -16,6 +16,8 @@ public final class ExtraBodyRenderer
         extends LivingEntityRenderer<ManiacBodyEntity, ManiacBodyRenderState, EntityModel<ManiacBodyRenderState>> {
     private final Identifier texture;
     private final float modelScale;
+    /** Renderer of the old model set; null inside that renderer itself. */
+    private ExtraBodyRenderer legacyRenderer;
 
     public ExtraBodyRenderer(EntityRendererProvider.Context context, EntityModel<ManiacBodyRenderState> model,
                              String textureName, float shadow) {
@@ -28,6 +30,13 @@ public final class ExtraBodyRenderer
         super(context, model, shadow);
         this.modelScale = modelScale;
         this.texture = Identifier.parse("manik:textures/entity/" + textureName + ".png");
+    }
+
+    /** Adds the old low-res model set, chosen with /models old. */
+    public ExtraBodyRenderer withLegacy(EntityRendererProvider.Context context, EntityModel<ManiacBodyRenderState> model,
+                                        String textureName, float shadow) {
+        this.legacyRenderer = new ExtraBodyRenderer(context, model, textureName, shadow, 1.0F);
+        return this;
     }
 
     @Override
@@ -56,6 +65,7 @@ public final class ExtraBodyRenderer
         state.attack = entity.getAttackAnim(partialTick);
         state.hiddenFromOwner = false;
         state.wings = entity.hasWings();
+        state.legacy = entity.isLegacy();
         state.crouch = Mth.lerp(partialTick, entity.crouchO, entity.crouch);
 
         Entity owner = entity.getOwner();
@@ -75,6 +85,8 @@ public final class ExtraBodyRenderer
             state.walkPos = player.walkAnimation.position(partialTick);
             state.walkSpeed = player.walkAnimation.speed(partialTick);
             state.attack = player.getAttackAnim(partialTick);
+            state.airborne = !player.onGround() && !player.isInWater();
+            state.vy = (float) player.getDeltaMovement().y;
 
             // From the maniac's own eyes the camera sits inside the model, so hide it.
             Minecraft minecraft = Minecraft.getInstance();
@@ -87,6 +99,10 @@ public final class ExtraBodyRenderer
     public void submit(ManiacBodyRenderState state, PoseStack poseStack,
                        SubmitNodeCollector collector, CameraRenderState cameraState) {
         if (state.hiddenFromOwner) return;
+        if (state.legacy && legacyRenderer != null) {
+            legacyRenderer.submit(state, poseStack, collector, cameraState);
+            return;
+        }
         poseStack.pushPose();
         poseStack.scale(modelScale, modelScale, modelScale);
         super.submit(state, poseStack, collector, cameraState);

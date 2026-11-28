@@ -26,7 +26,9 @@ public final class ClownBodyModel extends EntityModel<ManiacBodyRenderState> {
     }
 
     private final ModelPart legR;
+    private final ModelPart shinR;
     private final ModelPart legL;
+    private final ModelPart shinL;
     private final ModelPart torso;
     private final ModelPart chest;
     private final ModelPart head;
@@ -39,7 +41,9 @@ public final class ClownBodyModel extends EntityModel<ManiacBodyRenderState> {
     public ClownBodyModel(ModelPart root) {
         super(root);
         this.legR = root.getChild("leg_r");
+        this.shinR = this.legR.getChild("shin_r");
         this.legL = root.getChild("leg_l");
+        this.shinL = this.legL.getChild("shin_l");
         this.torso = root.getChild("torso");
         this.chest = this.torso.getChild("chest");
         this.head = this.chest.getChild("head");
@@ -55,53 +59,61 @@ public final class ClownBodyModel extends EntityModel<ManiacBodyRenderState> {
         PartDefinition root = mesh.getRoot();
         PartDefinition p_leg_r = root.addOrReplaceChild("leg_r",
                 CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 96.0F, 12.0F)
-                        .texOffs(0, 108).addBox(-10.0F, 96.0F, -24.0F, 20.0F, 12.0F, 36.0F),
+                        .texOffs(248, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F),
                 PartPose.offsetAndRotation(-10.0F, -84.048F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition p_shin_r = p_leg_r.addOrReplaceChild("shin_r",
+                CubeListBuilder.create()
+                        .texOffs(296, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F)
+                        .texOffs(64, 68).addBox(-10.0F, 48.0F, -24.0F, 20.0F, 12.0F, 36.0F),
+                PartPose.offsetAndRotation(0.0F, 48.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_leg_l = root.addOrReplaceChild("leg_l",
                 CubeListBuilder.create()
-                        .texOffs(48, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 96.0F, 12.0F)
-                        .texOffs(112, 108).addBox(-10.0F, 96.0F, -24.0F, 20.0F, 12.0F, 36.0F),
+                        .texOffs(344, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F),
                 PartPose.offsetAndRotation(10.0F, -84.048F, 0.0F, 0.0F, 0.0F, 0.0F));
+        PartDefinition p_shin_l = p_leg_l.addOrReplaceChild("shin_l",
+                CubeListBuilder.create()
+                        .texOffs(392, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F)
+                        .texOffs(176, 68).addBox(-10.0F, 48.0F, -24.0F, 20.0F, 12.0F, 36.0F),
+                PartPose.offsetAndRotation(0.0F, 48.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_torso = root.addOrReplaceChild("torso",
                 CubeListBuilder.create()
-                        .texOffs(352, 108).addBox(-12.0F, -20.0F, -8.0F, 24.0F, 20.0F, 16.0F),
+                        .texOffs(416, 68).addBox(-12.0F, -20.0F, -8.0F, 24.0F, 20.0F, 16.0F),
                 PartPose.offsetAndRotation(0.0F, -84.048F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_chest = p_torso.addOrReplaceChild("chest",
                 CubeListBuilder.create()
-                        .texOffs(96, 0).addBox(-14.0F, -52.0F, -8.0F, 28.0F, 52.0F, 16.0F),
+                        .texOffs(0, 0).addBox(-14.0F, -52.0F, -8.0F, 28.0F, 52.0F, 16.0F),
                 PartPose.offsetAndRotation(0.0F, -20.0F, 0.0F, 0.55F, 0.0F, 0.0F));
         PartDefinition p_head = p_chest.addOrReplaceChild("head",
                 CubeListBuilder.create()
-                        .texOffs(184, 0).addBox(-16.0F, -36.0F, -16.0F, 32.0F, 36.0F, 32.0F)
-                        .texOffs(344, 156).addBox(-4.0F, -16.0F, -24.0F, 8.0F, 8.0F, 8.0F)
-                        .texOffs(432, 108).addBox(-28.0F, -28.0F, -8.0F, 12.0F, 16.0F, 16.0F)
-                        .texOffs(0, 156).addBox(16.0F, -28.0F, -8.0F, 12.0F, 16.0F, 16.0F)
-                        .texOffs(56, 156).addBox(-8.0F, -52.0F, -8.0F, 16.0F, 16.0F, 16.0F)
-                        .texOffs(120, 156).addBox(-20.0F, -4.0F, -12.0F, 40.0F, 8.0F, 24.0F),
+                        .texOffs(88, 0).addBox(-16.0F, -36.0F, -16.0F, 32.0F, 36.0F, 32.0F)
+                        .texOffs(400, 120).addBox(-4.0F, -16.0F, -24.0F, 8.0F, 8.0F, 8.0F)
+                        .texOffs(0, 120).addBox(-28.0F, -28.0F, -8.0F, 12.0F, 16.0F, 16.0F)
+                        .texOffs(56, 120).addBox(16.0F, -28.0F, -8.0F, 12.0F, 16.0F, 16.0F)
+                        .texOffs(112, 120).addBox(-8.0F, -52.0F, -8.0F, 16.0F, 16.0F, 16.0F)
+                        .texOffs(176, 120).addBox(-20.0F, -4.0F, -12.0F, 40.0F, 8.0F, 24.0F),
                 PartPose.offsetAndRotation(0.0F, -52.0F, 0.0F, -0.3F, 0.0F, 0.0F));
         PartDefinition p_arm_r = p_chest.addOrReplaceChild("arm_r",
                 CubeListBuilder.create()
-                        .texOffs(344, 0).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F),
+                        .texOffs(440, 0).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F),
                 PartPose.offsetAndRotation(-20.0F, -44.0F, 0.0F, -0.15F, 0.0F, 0.08F));
         PartDefinition p_fore_r = p_arm_r.addOrReplaceChild("fore_r",
                 CubeListBuilder.create()
-                        .texOffs(376, 0).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F)
-                        .texOffs(248, 156).addBox(-6.0F, 44.0F, -6.0F, 12.0F, 12.0F, 12.0F),
+                        .texOffs(472, 0).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F)
+                        .texOffs(304, 120).addBox(-6.0F, 44.0F, -6.0F, 12.0F, 12.0F, 12.0F),
                 PartPose.offsetAndRotation(0.0F, 44.0F, 0.0F, -0.2F, 0.0F, 0.0F));
         PartDefinition p_hammer = p_fore_r.addOrReplaceChild("hammer",
                 CubeListBuilder.create()
-                        .texOffs(312, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 60.0F, 8.0F)
-                        .texOffs(224, 108).addBox(-20.0F, 52.0F, -12.0F, 40.0F, 24.0F, 24.0F),
+                        .texOffs(216, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 60.0F, 8.0F)
+                        .texOffs(288, 68).addBox(-20.0F, 52.0F, -12.0F, 40.0F, 24.0F, 24.0F),
                 PartPose.offsetAndRotation(0.0F, 50.0F, 0.0F, -1.2F, 0.0F, 0.0F));
         PartDefinition p_arm_l = p_chest.addOrReplaceChild("arm_l",
                 CubeListBuilder.create()
-                        .texOffs(408, 0).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F),
+                        .texOffs(0, 68).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F),
                 PartPose.offsetAndRotation(20.0F, -44.0F, 0.0F, -0.15F, 0.0F, -0.08F));
         PartDefinition p_fore_l = p_arm_l.addOrReplaceChild("fore_l",
                 CubeListBuilder.create()
-                        .texOffs(440, 0).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F)
-                        .texOffs(296, 156).addBox(-6.0F, 44.0F, -6.0F, 12.0F, 12.0F, 12.0F),
+                        .texOffs(32, 68).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F)
+                        .texOffs(352, 120).addBox(-6.0F, 44.0F, -6.0F, 12.0F, 12.0F, 12.0F),
                 PartPose.offsetAndRotation(0.0F, 44.0F, 0.0F, -0.2F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 512, 512);
     }
@@ -157,5 +169,11 @@ public final class ClownBodyModel extends EntityModel<ManiacBodyRenderState> {
         float legSwing = 1.0F * speed * stride;
         this.legR.xRot = Mth.cos(cycle) * legSwing - crouch * 0.4F;
         this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing + crouch * 0.4F;
+        this.shinR.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, false);
+        this.shinL.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, true);
+        if (state.airborne) {
+            this.legR.xRot += -0.5F;
+            this.legL.xRot += 0.35F;
+        }
     }
 }

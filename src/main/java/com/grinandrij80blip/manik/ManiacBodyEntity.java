@@ -23,6 +23,9 @@ public class ManiacBodyEntity extends LivingEntity {
     private static final EntityDataAccessor<Boolean> WINGS =
             SynchedEntityData.defineId(ManiacBodyEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<Boolean> LEGACY =
+            SynchedEntityData.defineId(ManiacBodyEntity.class, EntityDataSerializers.BOOLEAN);
+
     // Fallback walk animation, used only while the owner is not known on the client.
     public float animPos;
     public float animPosO;
@@ -44,6 +47,7 @@ public class ManiacBodyEntity extends LivingEntity {
         super.defineSynchedData(builder);
         builder.define(OWNER_ID, -1);
         builder.define(WINGS, false);
+        builder.define(LEGACY, false);
     }
 
     /** Entity id of the maniac player this body belongs to, or -1. */
@@ -53,6 +57,14 @@ public class ManiacBodyEntity extends LivingEntity {
 
     public void setOwnerId(int ownerId) {
         this.entityData.set(OWNER_ID, ownerId);
+    }
+
+    public boolean isLegacy() {
+        return this.entityData.get(LEGACY);
+    }
+
+    public void setLegacy(boolean value) {
+        if (this.entityData.get(LEGACY) != value) this.entityData.set(LEGACY, value);
     }
 
     public boolean hasWings() {

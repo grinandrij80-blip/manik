@@ -43,6 +43,7 @@ public final class GameCommands {
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
         dispatcher.register(TestMode.command());
+        dispatcher.register(ModelStyle.command());
         dispatcher.register(Commands.literal("game")
                 .requires(MainControl::canUse)
                 .then(Commands.literal("main")
@@ -218,9 +219,10 @@ public final class GameCommands {
         // Remaining item points receive only utility loot: 50% crowbar, 50% medkit. Traps are issued to killers.
         for (int i = canisterCount; i < itemSpawns.size(); i++) {
             BlockPos itemPos = itemSpawns.get(i);
-            // 15% stun gun, 10% nut, 30% crowbar, 25% medkit, 20% wrench.
+            // 10% stun gun, 5% hay (joke), 10% nut, 30% crowbar, 25% medkit, 20% wrench.
             int utilityRoll = java.util.concurrent.ThreadLocalRandom.current().nextInt(100);
-            net.minecraft.world.item.Item utilityChoice = utilityRoll < 15 ? ManikItems.STUN_GUN.get()
+            net.minecraft.world.item.Item utilityChoice = utilityRoll < 10 ? ManikItems.STUN_GUN.get()
+                    : utilityRoll < 15 ? ManikItems.HAY.get()
                     : utilityRoll < 25 ? ManikItems.MACADAMIA.get()
                     : utilityRoll < 55 ? ManikItems.CROWBAR.get()
                     : utilityRoll < 80 ? ManikItems.MEDKIT.get() : ManikItems.WRENCH.get();

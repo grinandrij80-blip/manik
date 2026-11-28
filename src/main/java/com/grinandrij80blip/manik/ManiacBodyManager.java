@@ -58,6 +58,7 @@ public final class ManiacBodyManager {
         body.setXRot(player.getXRot());
         body.setYHeadRot(player.getYHeadRot());
         body.setWings(ExtraManiacs.wingsOut(player));
+        body.setLegacy(ModelStyle.isLegacy());
         // An invisible clown hides the model, too.
         boolean hidden = ClownManager.isInvisible(player);
         if (body.isInvisible() != hidden) body.setInvisible(hidden);

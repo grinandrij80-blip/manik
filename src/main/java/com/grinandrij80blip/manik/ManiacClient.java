@@ -11,6 +11,10 @@ public final class ManiacClient {
 
     private static void onLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ManiacBodyModel.LAYER, ManiacBodyModel::createBodyLayer);
+        event.registerLayerDefinition(LegacyManiacBodyModel.LAYER, LegacyManiacBodyModel::createBodyLayer);
+        event.registerLayerDefinition(LegacyClownBodyModel.LAYER, LegacyClownBodyModel::createBodyLayer);
+        event.registerLayerDefinition(LegacyBeekeeperBodyModel.LAYER, LegacyBeekeeperBodyModel::createBodyLayer);
+        event.registerLayerDefinition(LegacyAngelBodyModel.LAYER, LegacyAngelBodyModel::createBodyLayer);
         event.registerLayerDefinition(ClownBodyModel.LAYER, ClownBodyModel::createBodyLayer);
         event.registerLayerDefinition(BeekeeperBodyModel.LAYER, BeekeeperBodyModel::createBodyLayer);
         event.registerLayerDefinition(AngelBodyModel.LAYER, AngelBodyModel::createBodyLayer);
@@ -19,12 +23,16 @@ public final class ManiacClient {
 
     private static void onRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ManikEntities.MANIAC_BODY.get(), ctx -> new ExtraBodyRenderer(ctx,
-                new ManiacBodyModel(ctx.bakeLayer(ManiacBodyModel.LAYER)), "maniac_body", 0.9F, 0.25F));
-        event.registerEntityRenderer(ManikEntities.CLOWN_BODY.get(), ctx -> new ExtraBodyRenderer(ctx, new ClownBodyModel(ctx.bakeLayer(ClownBodyModel.LAYER)), "clown_body", 0.9F, 0.25F));
+                new ManiacBodyModel(ctx.bakeLayer(ManiacBodyModel.LAYER)), "maniac_body", 0.9F, 0.25F)
+                .withLegacy(ctx, new LegacyManiacBodyModel(ctx.bakeLayer(LegacyManiacBodyModel.LAYER)), "maniac_body_legacy", 0.9F));
+        event.registerEntityRenderer(ManikEntities.CLOWN_BODY.get(), ctx -> new ExtraBodyRenderer(ctx, new ClownBodyModel(ctx.bakeLayer(ClownBodyModel.LAYER)), "clown_body", 0.9F, 0.25F)
+                .withLegacy(ctx, new LegacyClownBodyModel(ctx.bakeLayer(LegacyClownBodyModel.LAYER)), "clown_body_legacy", 0.9F));
         event.registerEntityRenderer(ManikEntities.BEEKEEPER_BODY.get(), ctx -> new ExtraBodyRenderer(ctx,
-                new BeekeeperBodyModel(ctx.bakeLayer(BeekeeperBodyModel.LAYER)), "beekeeper_body", 1.0F, 0.25F));
+                new BeekeeperBodyModel(ctx.bakeLayer(BeekeeperBodyModel.LAYER)), "beekeeper_body", 1.0F, 0.25F)
+                .withLegacy(ctx, new LegacyBeekeeperBodyModel(ctx.bakeLayer(LegacyBeekeeperBodyModel.LAYER)), "beekeeper_body_legacy", 1.0F));
         event.registerEntityRenderer(ManikEntities.ANGEL_BODY.get(), ctx -> new ExtraBodyRenderer(ctx,
-                new AngelBodyModel(ctx.bakeLayer(AngelBodyModel.LAYER)), "angel_body", 0.4F, 0.25F));
+                new AngelBodyModel(ctx.bakeLayer(AngelBodyModel.LAYER)), "angel_body", 0.4F, 0.25F)
+                .withLegacy(ctx, new LegacyAngelBodyModel(ctx.bakeLayer(LegacyAngelBodyModel.LAYER)), "angel_body_legacy", 0.4F));
         event.registerEntityRenderer(ManikEntities.HELICOPTER.get(), HelicopterRenderer::new);
     }
 

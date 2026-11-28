@@ -14,4 +14,9 @@ public final class ManiacBodyRenderState extends LivingEntityRenderState {
     public boolean hiddenFromOwner;
     /** Beekeeper: wings are out. Angel: wings are spread for flight. */
     public boolean wings;
+    /** Old low-res model set is selected (/models old). */
+    public boolean legacy;
+    /** Owner is in the air and its vertical speed (for jump poses). */
+    public boolean airborne;
+    public float vy;
 }
