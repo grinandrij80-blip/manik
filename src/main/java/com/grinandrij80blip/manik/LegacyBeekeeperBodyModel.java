@@ -95,7 +95,7 @@ public final class LegacyBeekeeperBodyModel extends EntityModel<ManiacBodyRender
         super.setupAnim(state);
         float crouch = state.crouch;
         float speed = Math.min(1.0F, state.walkSpeed);
-        float cycle = state.walkPos * 0.30F;
+        float cycle = state.walkPos * 0.6F;
         float age = state.ageInTicks;
         float t = state.attack;
         float idle = 1.0F - Math.min(1.0F, speed * 4.0F);
@@ -109,8 +109,8 @@ public final class LegacyBeekeeperBodyModel extends EntityModel<ManiacBodyRender
         this.torso.yRot = t > 0.0F ? Mth.sin(Mth.sqrt(t) * (float) Math.PI * 2.0F) * 0.3F : 0.0F;
         this.torso.xRot = crouch * 0.35F + ManiacAnim.lean(t, -0.1F, 0.3F) + Mth.sin(age * 0.05F) * 0.015F;
 
-        float swingR = Mth.cos(cycle + (float) Math.PI) * 0.35F * speed;
-        float swingL = Mth.cos(cycle) * 0.35F * speed;
+        float swingR = Mth.cos(cycle + (float) Math.PI) * 0.45F * speed;
+        float swingL = Mth.cos(cycle) * 0.45F * speed;
         float sway = Mth.sin(age * 0.06F) * 0.04F * idle;
         float poke = ManiacAnim.armAngle(t, -1.9F, -1.1F);
         this.arm_r.xRot = swingR + poke - crouch * 0.2F;
@@ -120,8 +120,8 @@ public final class LegacyBeekeeperBodyModel extends EntityModel<ManiacBodyRender
         this.fore_r.xRot = -0.2F - Math.abs(poke) * 0.25F;
         this.fore_l.xRot = -0.2F;
 
-        this.leg_r.xRot = Mth.cos(cycle) * 0.5F * speed - crouch * 0.4F;
-        this.leg_l.xRot = Mth.cos(cycle + (float) Math.PI) * 0.5F * speed + crouch * 0.4F;
+        this.leg_r.xRot = Mth.cos(cycle) * 0.8F * speed - crouch * 0.4F;
+        this.leg_l.xRot = Mth.cos(cycle + (float) Math.PI) * 0.8F * speed + crouch * 0.4F;
 
         boolean wings = state.wings;
         this.wing_r.visible = wings;
