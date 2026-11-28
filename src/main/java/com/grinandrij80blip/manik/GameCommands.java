@@ -44,6 +44,7 @@ public final class GameCommands {
         CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
         dispatcher.register(TestMode.command());
         dispatcher.register(ModelStyle.command());
+        dispatcher.register(BlockLock.command());
         dispatcher.register(Commands.literal("game")
                 .requires(MainControl::canUse)
                 .then(Commands.literal("main")

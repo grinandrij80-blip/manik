@@ -52,6 +52,12 @@ public final class ManikMod {
                         output.accept(ManikItems.TRIPWIRE.get());
                         output.accept(ManikItems.MARK_GLOVE.get());
                         output.accept(ManikItems.CLOWN_HAMMER.get());
+                        output.accept(ManikItems.SMOKER.get());
+                        output.accept(ManikItems.MINI_HIVE.get());
+                        output.accept(ManikItems.HONEY_BOTTLE.get());
+                        output.accept(ManikItems.FEATHER_BOW.get());
+                        output.accept(ManikItems.CANDLE_ITEM.get());
+                        output.accept(ManikItems.DAGGER.get());
                     }).build());
 
     public ManikMod(FMLJavaModLoadingContext context) {
@@ -77,6 +83,8 @@ public final class ManikMod {
                 (java.util.function.Predicate<BlockEvent.EntityPlaceEvent>) TrapManager::onBlockPlace);
         BlockEvent.BreakEvent.BUS.addListener(
                 (java.util.function.Predicate<BlockEvent.BreakEvent>) TrapManager::onBlockBreak);
+        BlockEvent.BreakEvent.BUS.addListener(
+                (java.util.function.Predicate<BlockEvent.BreakEvent>) BlockLock::onBlockBreak);
         BlockEvent.BreakEvent.BUS.addListener(SpawnPointManager::onBlockBreak);
         BlockEvent.EntityPlaceEvent.BUS.addListener(
                 (java.util.function.Predicate<BlockEvent.EntityPlaceEvent>) HandTrapManager::onBlockPlace);

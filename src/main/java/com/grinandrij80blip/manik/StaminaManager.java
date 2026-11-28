@@ -38,6 +38,17 @@ public final class StaminaManager {
         }
     }
 
+    /** Survivor speed with the weight of carried items (only during a round). */
+    private static double survivorSpeed(ServerPlayer player) {
+        if (!GameConfig.isRunning() || !player.getTags().contains("manik_survivor")) return SURVIVOR_WALK_SPEED;
+        return SURVIVOR_WALK_SPEED * ItemWeight.speedFactor(player);
+    }
+
+    private static double staminaSlow(ServerPlayer player) {
+        if (!GameConfig.isRunning() || !player.getTags().contains("manik_survivor")) return 1.0D;
+        return ItemWeight.staminaSlow(player);
+    }
+
     private static void setWalkSpeed(ServerPlayer player, double value) {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null && Math.abs(speed.getBaseValue() - value) > 0.000001D) {
@@ -151,15 +162,15 @@ public final class StaminaManager {
             state.stamina = Math.min(MAX_STAMINA, state.stamina + 0.5);
         } else if (now < state.exhaustedUntil) {
             setScale(player, ExtraManiacs.isMinion(player) ? ExtraManiacs.MINION_SCALE : 1.0D);
-            setWalkSpeed(player, SURVIVOR_WALK_SPEED);
+            setWalkSpeed(player, survivorSpeed(player));
             player.setSprinting(false);
-            state.stamina = Math.min(MAX_STAMINA, state.stamina + 0.5);
+            state.stamina = Math.min(MAX_STAMINA, state.stamina + 0.5 / staminaSlow(player));
         } else if (player.isSprinting()) {
             setScale(player, ExtraManiacs.isMinion(player) ? ExtraManiacs.MINION_SCALE : 1.0D);
-            setWalkSpeed(player, SURVIVOR_WALK_SPEED);
+            setWalkSpeed(player, survivorSpeed(player));
             state.stamina = Math.max(0.0, state.stamina - 1.0);
             if (state.stamina <= 0.0) {
-                state.exhaustedUntil = now + EXHAUST_TICKS;
+                state.exhaustedUntil = now + Math.round(EXHAUST_TICKS * staminaSlow(player));
                 state.jumpBlockedUntil = now + 40L;
                 player.setSprinting(false);
                 if (!killer) {
@@ -171,8 +182,8 @@ public final class StaminaManager {
             }
         } else {
             setScale(player, ExtraManiacs.isMinion(player) ? ExtraManiacs.MINION_SCALE : 1.0D);
-            setWalkSpeed(player, SURVIVOR_WALK_SPEED);
-            state.stamina = Math.min(MAX_STAMINA, state.stamina + 0.5);
+            setWalkSpeed(player, survivorSpeed(player));
+            state.stamina = Math.min(MAX_STAMINA, state.stamina + 0.5 / staminaSlow(player));
         }
 
         // Survivors get this lock after exhaustion, maniacs only while stunned.
