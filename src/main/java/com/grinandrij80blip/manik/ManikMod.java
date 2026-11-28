@@ -75,6 +75,7 @@ public final class ManikMod {
             CinematicHud.register();
             WheelHud.register();
             HayHud.register();
+            GeneratorHud.register();
             HandTrapClient.register();
         }
         RegisterCommandsEvent.BUS.addListener(GameCommands::onRegisterCommands);
@@ -112,6 +113,7 @@ public final class ManikMod {
         TickEvent.PlayerTickEvent.Pre.BUS.addListener(StaminaManager::enforceNoSprint);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(StaminaManager::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(ManiacBodyManager::onPlayerTick);
+        TickEvent.PlayerTickEvent.Post.BUS.addListener(SurvivorBodyManager::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(PowerManager::onPlayerTick);
         TickEvent.ServerTickEvent.Post.BUS.addListener(ExitManager::onServerTick);
         TickEvent.ServerTickEvent.Post.BUS.addListener(CinematicManager::onServerTick);
@@ -127,6 +129,7 @@ public final class ManikMod {
         PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(StaminaManager::onLogout);
         PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(GloveManager::onLogout);
         PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(ManiacBodyManager::onLogout);
+        PlayerEvent.PlayerLoggedOutEvent.BUS.addListener(SurvivorBodyManager::onLogout);
         var modBusGroup = context.getModBusGroup();
         ManikBlocks.BLOCKS.register(modBusGroup);
         ManikItems.ITEMS.register(modBusGroup);

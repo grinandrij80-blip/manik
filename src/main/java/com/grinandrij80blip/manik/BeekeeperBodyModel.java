@@ -141,7 +141,7 @@ public final class BeekeeperBodyModel extends EntityModel<ManiacBodyRenderState>
         this.fore_l.xRot = -0.2F;
 
         this.leg_r.xRot = Mth.cos(cycle) * 0.8F * speed - crouch * 0.4F;
-        this.leg_l.xRot = Mth.cos(cycle + (float) Math.PI) * 0.8F * speed + crouch * 0.4F;
+        this.leg_l.xRot = Mth.cos(cycle + (float) Math.PI) * 0.8F * speed - crouch * 0.4F;
         this.shin_r.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, false);
         this.shin_l.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, true);
         if (state.airborne) {

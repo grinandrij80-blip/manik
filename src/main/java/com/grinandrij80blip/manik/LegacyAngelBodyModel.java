@@ -131,7 +131,7 @@ public final class LegacyAngelBodyModel extends EntityModel<ManiacBodyRenderStat
         this.fore_r.xRot = -0.3F - Math.abs(draw) * 0.2F;
         this.fore_l.xRot = -0.3F;
         this.leg_r.xRot = Mth.cos(cycle) * 0.8F * speed - crouch * 0.4F;
-        this.leg_l.xRot = Mth.cos(cycle + (float) Math.PI) * 0.8F * speed + crouch * 0.4F;
+        this.leg_l.xRot = Mth.cos(cycle + (float) Math.PI) * 0.8F * speed - crouch * 0.4F;
 
         // Wings: folded and twitching normally, spread and flapping while flying.
         boolean flying = state.wings;

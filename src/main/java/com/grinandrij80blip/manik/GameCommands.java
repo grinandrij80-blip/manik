@@ -23,6 +23,15 @@ public final class GameCommands {
     private static boolean readyAnnounced;
 
     /** The exit opens once the required number of generators is ready; the spare one is not needed. */
+    public static int countReadyGenerators(ServerLevel level) {
+        int ready = 0;
+        for (BlockPos pos : ACTIVE_GENERATORS) {
+            if (level.getBlockState(pos).is(ManikBlocks.GENERATOR.get())
+                    && GeneratorManager.isGeneratorReady(level, pos)) ready++;
+        }
+        return ready;
+    }
+
     public static boolean areAllGeneratorsReady(ServerLevel level) {
         if (!GameConfig.isRunning() || activeLevel != level || ACTIVE_GENERATORS.isEmpty()) return false;
         int ready = 0;

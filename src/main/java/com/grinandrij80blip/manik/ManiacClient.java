@@ -18,6 +18,8 @@ public final class ManiacClient {
         event.registerLayerDefinition(ClownBodyModel.LAYER, ClownBodyModel::createBodyLayer);
         event.registerLayerDefinition(BeekeeperBodyModel.LAYER, BeekeeperBodyModel::createBodyLayer);
         event.registerLayerDefinition(AngelBodyModel.LAYER, AngelBodyModel::createBodyLayer);
+        event.registerLayerDefinition(SurvivorBodyModel.LAYER, () -> SurvivorBodyModel.createBodyLayer(false));
+        event.registerLayerDefinition(SurvivorBodyModel.LAYER_SLIM, () -> SurvivorBodyModel.createBodyLayer(true));
         event.registerLayerDefinition(HelicopterModel.LAYER, HelicopterModel::createBodyLayer);
     }
 
@@ -33,6 +35,9 @@ public final class ManiacClient {
         event.registerEntityRenderer(ManikEntities.ANGEL_BODY.get(), ctx -> new ExtraBodyRenderer(ctx,
                 new AngelBodyModel(ctx.bakeLayer(AngelBodyModel.LAYER)), "angel_body", 0.4F, 0.25F)
                 .withLegacy(ctx, new LegacyAngelBodyModel(ctx.bakeLayer(LegacyAngelBodyModel.LAYER)), "angel_body_legacy", 0.4F));
+        event.registerEntityRenderer(ManikEntities.SURVIVOR_BODY.get(), ctx -> new SurvivorBodyRenderer(ctx,
+                new SurvivorBodyModel(ctx.bakeLayer(SurvivorBodyModel.LAYER)))
+                .withSlim(ctx, new SurvivorBodyModel(ctx.bakeLayer(SurvivorBodyModel.LAYER_SLIM))));
         event.registerEntityRenderer(ManikEntities.HELICOPTER.get(), HelicopterRenderer::new);
     }
 

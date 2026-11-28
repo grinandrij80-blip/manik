@@ -133,6 +133,13 @@ public final class GeneratorManager {
                     if (generator.strengthTicks >= 20) {
                         generator.strength = Math.min(100.0, generator.strength + (wrench ? 2.0 : 1.0));
                         generator.strengthTicks = 0;
+                        if (generator.strength >= 100.0) {
+                            int doneCount = Math.min(GameConfig.generators(), GameCommands.countReadyGenerators(level));
+                            int value = doneCount * 1000 + GameConfig.generators();
+                            for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
+                                ManikNetwork.sendCinematic(sp, 7, value);
+                            }
+                        }
                         if (GameCommands.areAllGeneratorsReady(level) && GameCommands.markReadyAnnounced()) {
                             level.getServer().getPlayerList().broadcastSystemMessage(
                                     Component.literal("MANIK: потрібні генератори готові! Двері виходу відчиняються."), false);

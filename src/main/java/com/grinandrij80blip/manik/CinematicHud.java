@@ -23,6 +23,10 @@ public final class CinematicHud {
             mc.setScreen(new ManiacSelectScreen(val));
             return;
         }
+        if (type == 7) {
+            GeneratorHud.start(val);
+            return;
+        }
         if (type == 6) {
             HayHud.start(val);
             return;

@@ -162,6 +162,6 @@ public final class LegacyManiacBodyModel extends EntityModel<ManiacBodyRenderSta
         // Legs: walk cycle; a staggered, bent stance when crouching (hips are lowered above).
         float legSwing = 0.65F * speed * stride;
         this.legR.xRot = Mth.cos(cycle) * legSwing - crouch * 0.5F;
-        this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing + crouch * 0.5F;
+        this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing - crouch * 0.5F;
     }
 }

@@ -57,6 +57,16 @@ public final class ManikEntities {
                     .updateInterval(1)
                     .build(ENTITY_TYPES.key("angel_body")));
 
+    public static final RegistryObject<EntityType<SurvivorBodyEntity>> SURVIVOR_BODY =
+            ENTITY_TYPES.register("survivor_body", () -> EntityType.Builder
+                    .<SurvivorBodyEntity>of(SurvivorBodyEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F)
+                    .noSave()
+                    .noSummon()
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build(ENTITY_TYPES.key("survivor_body")));
+
     public static final RegistryObject<EntityType<HelicopterEntity>> HELICOPTER =
             ENTITY_TYPES.register("helicopter", () -> EntityType.Builder
                     .<HelicopterEntity>of(HelicopterEntity::new, MobCategory.MISC)
@@ -72,6 +82,7 @@ public final class ManikEntities {
         event.put(CLOWN_BODY.get(), LivingEntity.createLivingAttributes().build());
         event.put(BEEKEEPER_BODY.get(), LivingEntity.createLivingAttributes().build());
         event.put(ANGEL_BODY.get(), LivingEntity.createLivingAttributes().build());
+        event.put(SURVIVOR_BODY.get(), LivingEntity.createLivingAttributes().build());
         event.put(HELICOPTER.get(), LivingEntity.createLivingAttributes().build());
     }
 

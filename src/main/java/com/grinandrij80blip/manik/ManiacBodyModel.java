@@ -191,7 +191,7 @@ public final class ManiacBodyModel extends EntityModel<ManiacBodyRenderState> {
 
         float legSwing = 0.65F * speed * stride;
         this.legR.xRot = Mth.cos(cycle) * legSwing - crouch * 0.5F;
-        this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing + crouch * 0.5F;
+        this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing - crouch * 0.5F;
         this.shinR.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, false);
         this.shinL.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, true);
         if (state.airborne) {

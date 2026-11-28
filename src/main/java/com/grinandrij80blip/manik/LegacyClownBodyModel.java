@@ -152,6 +152,6 @@ public final class LegacyClownBodyModel extends EntityModel<ManiacBodyRenderStat
 
         float legSwing = 0.6F * speed * stride;
         this.legR.xRot = Mth.cos(cycle) * legSwing - crouch * 0.4F;
-        this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing + crouch * 0.4F;
+        this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing - crouch * 0.4F;
     }
 }
