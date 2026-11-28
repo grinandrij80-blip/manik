@@ -33,7 +33,7 @@ final class ManiacAnim {
      */
     public static float knee(float cycle, float speed, float crouch, boolean airborne, float vy, boolean second) {
         float c = second ? cycle + (float) Math.PI : cycle;
-        float walk = airborne ? 0.0F : speed * (0.15F + 0.95F * Math.max(0.0F, (float) Math.sin(c)));
+        float walk = airborne ? 0.0F : speed * (0.1F + 0.7F * Math.max(0.0F, (float) Math.sin(c)));
         float sneak = crouch * 0.95F;
         float air = airborne ? (vy > 0.05F ? 1.1F : 0.4F) : 0.0F;
         return Math.min(1.7F, walk + sneak + air);

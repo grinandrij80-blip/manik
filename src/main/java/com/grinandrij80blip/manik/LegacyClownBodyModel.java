@@ -108,7 +108,7 @@ public final class LegacyClownBodyModel extends EntityModel<ManiacBodyRenderStat
 
         float crouch = state.crouch;
         float speed = Math.min(1.0F, state.walkSpeed);
-        float cycle = state.walkPos * 0.6F;
+        float cycle = state.walkPos * 0.30F;
         float age = state.ageInTicks;
         float t = state.attack;
         float idle = 1.0F - Math.min(1.0F, speed * 4.0F);
@@ -137,8 +137,8 @@ public final class LegacyClownBodyModel extends EntityModel<ManiacBodyRenderStat
         this.head.yRot = Mth.clamp(state.yRot, -70.0F, 70.0F) * DEG - this.chest.yRot * 0.6F + glance;
         this.head.zRot = Mth.sin(age * 0.05F) * 0.07F + Mth.cos(cycle) * 0.08F * speed;
 
-        float armSwingR = Mth.cos(cycle + (float) Math.PI) * 0.5F * speed * stride;
-        float armSwingL = Mth.cos(cycle) * 0.5F * speed * stride;
+        float armSwingR = Mth.cos(cycle + (float) Math.PI) * 0.4F * speed * stride;
+        float armSwingL = Mth.cos(cycle) * 0.4F * speed * stride;
         float sway = Mth.sin(age * 0.07F) * 0.05F * idle;
         // The mallet arm winds up overhead and slams down; the free arm flails for balance.
         float slamR = ManiacAnim.armAngle(t, -3.0F, -0.8F);
@@ -150,7 +150,7 @@ public final class LegacyClownBodyModel extends EntityModel<ManiacBodyRenderStat
         this.foreR.xRot = -0.2F - Math.abs(slamR) * 0.2F - Math.abs(armSwingR) * 0.3F - breathe * 0.04F;
         this.foreL.xRot = -0.2F - Math.abs(slamL) * 0.3F - Math.abs(armSwingL) * 0.3F + breathe * 0.04F;
 
-        float legSwing = 1.0F * speed * stride;
+        float legSwing = 0.6F * speed * stride;
         this.legR.xRot = Mth.cos(cycle) * legSwing - crouch * 0.4F;
         this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing + crouch * 0.4F;
     }

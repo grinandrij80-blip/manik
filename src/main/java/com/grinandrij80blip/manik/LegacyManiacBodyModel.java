@@ -118,7 +118,7 @@ public final class LegacyManiacBodyModel extends EntityModel<ManiacBodyRenderSta
 
         float crouch = state.crouch;
         float speed = Math.min(1.0F, state.walkSpeed);
-        float cycle = state.walkPos * 0.6662F;
+        float cycle = state.walkPos * 0.30F;
         float age = state.ageInTicks;
         float t = state.attack;
         float idle = 1.0F - Math.min(1.0F, speed * 4.0F);
@@ -147,8 +147,8 @@ public final class LegacyManiacBodyModel extends EntityModel<ManiacBodyRenderSta
         this.head.zRot = Mth.sin(age * 0.05F) * 0.04F * idle;
 
         // Arms: big opposite swing, claws raised overhead on an attack, dangling and twitching when idle.
-        float armSwingR = Mth.cos(cycle + (float) Math.PI) * 0.9F * speed * stride;
-        float armSwingL = Mth.cos(cycle) * 0.9F * speed * stride;
+        float armSwingR = Mth.cos(cycle + (float) Math.PI) * 0.55F * speed * stride;
+        float armSwingL = Mth.cos(cycle) * 0.55F * speed * stride;
         float sway = Mth.sin(age * 0.09F) * 0.05F * idle;
         float slamR = ManiacAnim.armAngle(t, -2.9F, -0.7F);
         float slamL = ManiacAnim.armAngle(t, -2.6F, -0.5F);
@@ -160,7 +160,7 @@ public final class LegacyManiacBodyModel extends EntityModel<ManiacBodyRenderSta
         this.foreL.xRot = -0.25F - Math.abs(slamL) * 0.25F - Math.abs(armSwingL) * 0.4F + breathe * 0.03F;
 
         // Legs: walk cycle; a staggered, bent stance when crouching (hips are lowered above).
-        float legSwing = 1.3F * speed * stride;
+        float legSwing = 0.65F * speed * stride;
         this.legR.xRot = Mth.cos(cycle) * legSwing - crouch * 0.5F;
         this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing + crouch * 0.5F;
     }
