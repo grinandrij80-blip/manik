@@ -4,23 +4,50 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Carry weight of a survivor: every medkit, crowbar and canister slows walking and sprinting by 7.5%,
- * every stun gun and wrench by 5%; nuts and hay weigh nothing. The same percentage times three makes the
+ * Carry weight of a survivor: every medkit, crowbar and canister slows walking and sprinting by 3.75%,
+ * every stun gun and wrench by 2.5%; nuts and hay weigh nothing. The same percentage times three makes the
  * stamina recharge that much longer.
  */
 public final class ItemWeight {
     /** Speed never drops below this share of normal, so a heavy survivor can still move. */
     public static final double MIN_SPEED = 0.4D;
 
+    private static boolean enabled = true;
+
+    public static boolean isEnabled() {
+        return enabled;
+    }
+
+    public static com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> command() {
+        return net.minecraft.commands.Commands.literal("weight")
+                .requires(MainControl::canUse)
+                .executes(ctx -> {
+                    ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal(
+                            "Вага предметів: " + (enabled ? "УВІМКНЕНО" : "вимкнено") + ". /weight on або /weight off"), false);
+                    return 1;
+                })
+                .then(net.minecraft.commands.Commands.literal("on").executes(ctx -> {
+                    enabled = true;
+                    ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Вагу предметів увімкнено."), true);
+                    return 1;
+                }))
+                .then(net.minecraft.commands.Commands.literal("off").executes(ctx -> {
+                    enabled = false;
+                    ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Вагу предметів вимкнено."), true);
+                    return 1;
+                }));
+    }
+
     private static double per(ItemStack s) {
         if (s.isEmpty()) return 0.0D;
-        if (s.is(ManikItems.MEDKIT.get()) || s.is(ManikItems.CROWBAR.get()) || s.is(ManikItems.CANISTER.get())) return 0.075D;
-        if (s.is(ManikItems.STUN_GUN.get()) || s.is(ManikItems.WRENCH.get())) return 0.05D;
+        if (s.is(ManikItems.MEDKIT.get()) || s.is(ManikItems.CROWBAR.get()) || s.is(ManikItems.CANISTER.get())) return 0.0375D;
+        if (s.is(ManikItems.STUN_GUN.get()) || s.is(ManikItems.WRENCH.get())) return 0.025D;
         return 0.0D;
     }
 
     /** Total weight as a fraction (0.15 = 15%). */
     public static double weight(ServerPlayer player) {
+        if (!enabled) return 0.0D;
         double sum = 0.0D;
         var inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
