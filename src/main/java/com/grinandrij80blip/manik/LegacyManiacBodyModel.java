@@ -18,7 +18,7 @@ import net.minecraft.util.Mth;
  *
  * Height is about 2.9 blocks, matching the maniac's 1.6x scaled hitbox.
  */
-public final class LegacyManiacBodyModel extends EntityModel<ManiacBodyRenderState> {
+public final class LegacyManiacBodyModel extends EntityModel<ManiacBodyRenderState> implements HandAnchor {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.parse("manik:legacy_maniac_body"), "main");
 
@@ -163,5 +163,16 @@ public final class LegacyManiacBodyModel extends EntityModel<ManiacBodyRenderSta
         float legSwing = 0.65F * speed * stride;
         this.legR.xRot = Mth.cos(cycle) * legSwing - crouch * 0.5F;
         this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing - crouch * 0.5F;
+    }
+
+    @Override
+    public void toHand(boolean left, com.mojang.blaze3d.vertex.PoseStack poseStack) {
+        this.torso.translateAndRotate(poseStack);
+        this.chest.translateAndRotate(poseStack);
+        ModelPart arm = left ? this.armL : this.armR;
+        ModelPart fore = left ? this.foreL : this.foreR;
+        arm.translateAndRotate(poseStack);
+        fore.translateAndRotate(poseStack);
+        HandAnchor.finish(poseStack, 1.0F, 9F / 16.0F);
     }
 }

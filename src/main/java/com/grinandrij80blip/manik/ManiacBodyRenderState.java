@@ -19,4 +19,9 @@ public class ManiacBodyRenderState extends LivingEntityRenderState {
     /** Owner is in the air and its vertical speed (for jump poses). */
     public boolean airborne;
     public float vy;
+    /** Items in the owner's hands (drawn on our own hands). */
+    public final net.minecraft.client.renderer.item.ItemStackRenderState rightItem =
+            new net.minecraft.client.renderer.item.ItemStackRenderState();
+    public final net.minecraft.client.renderer.item.ItemStackRenderState leftItem =
+            new net.minecraft.client.renderer.item.ItemStackRenderState();
 }

@@ -22,6 +22,7 @@ public final class SurvivorBodyRenderer
 
     public SurvivorBodyRenderer(EntityRendererProvider.Context context, EntityModel<SurvivorRenderState> model) {
         super(context, model, 0.5F);
+        this.addLayer(new HandItemLayer<>(this));
     }
 
     public SurvivorBodyRenderer withSlim(EntityRendererProvider.Context context, EntityModel<SurvivorRenderState> slim) {
@@ -52,6 +53,7 @@ public final class SurvivorBodyRenderer
         state.attack = entity.getAttackAnim(partialTick);
         state.hiddenFromOwner = false;
         state.crouch = Mth.lerp(partialTick, entity.crouchO, entity.crouch);
+        HandItems.clear(state);
         state.skin = null;
         state.slim = false;
         state.sprinting = false;
@@ -73,6 +75,7 @@ public final class SurvivorBodyRenderer
             state.airborne = !player.onGround() && !player.isInWater();
             state.vy = (float) player.getDeltaMovement().y;
             state.sprinting = player.isSprinting();
+            HandItems.fill(state, player);
             state.carrying = CarryState.carrierId() == player.getId();
 
             if (player instanceof AbstractClientPlayer clientPlayer) {

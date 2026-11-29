@@ -16,7 +16,7 @@ import net.minecraft.util.Mth;
  * Player-shaped model that uses the owner's normal 64x64 skin, but every arm and leg is split in two
  * so that elbows and knees can bend. Layout and size are the same as the vanilla player.
  */
-public final class SurvivorBodyModel extends EntityModel<SurvivorRenderState> {
+public final class SurvivorBodyModel extends EntityModel<SurvivorRenderState> implements HandAnchor {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.parse("manik:survivor_body"), "main");
     public static final ModelLayerLocation LAYER_SLIM =
@@ -187,5 +187,15 @@ public final class SurvivorBodyModel extends EntityModel<SurvivorRenderState> {
             this.foreR.xRot = -0.25F;
             this.foreL.xRot = -0.25F;
         }
+    }
+
+    @Override
+    public void toHand(boolean left, com.mojang.blaze3d.vertex.PoseStack poseStack) {
+        this.torso.translateAndRotate(poseStack);
+        ModelPart arm = left ? this.armL : this.armR;
+        ModelPart fore = left ? this.foreL : this.foreR;
+        arm.translateAndRotate(poseStack);
+        fore.translateAndRotate(poseStack);
+        HandAnchor.finish(poseStack, 1.0F, 6F / 16.0F);
     }
 }

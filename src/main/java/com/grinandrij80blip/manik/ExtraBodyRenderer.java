@@ -29,6 +29,7 @@ public final class ExtraBodyRenderer
                              String textureName, float shadow, float modelScale) {
         super(context, model, shadow);
         this.modelScale = modelScale;
+        this.addLayer(new HandItemLayer<>(this));
         this.texture = Identifier.parse("manik:textures/entity/" + textureName + ".png");
     }
 
@@ -67,6 +68,7 @@ public final class ExtraBodyRenderer
         state.wings = entity.hasWings();
         state.legacy = entity.isLegacy();
         state.crouch = Mth.lerp(partialTick, entity.crouchO, entity.crouch);
+        HandItems.clear(state);
 
         Entity owner = entity.getOwner();
         if (owner instanceof LivingEntity player) {
@@ -87,6 +89,7 @@ public final class ExtraBodyRenderer
             state.attack = player.getAttackAnim(partialTick);
             state.airborne = !player.onGround() && !player.isInWater();
             state.vy = (float) player.getDeltaMovement().y;
+            HandItems.fill(state, player);
 
             // From the maniac's own eyes the camera sits inside the model, so hide it.
             Minecraft minecraft = Minecraft.getInstance();

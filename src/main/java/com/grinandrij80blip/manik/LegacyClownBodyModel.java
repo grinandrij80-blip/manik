@@ -16,7 +16,7 @@ import net.minecraft.util.Mth;
  * wide grin, red nose, long arms and a circus mallet (with an eye) in the
  * right hand. Cubes and texture (clown_body.png) are generated together.
  */
-public final class LegacyClownBodyModel extends EntityModel<ManiacBodyRenderState> {
+public final class LegacyClownBodyModel extends EntityModel<ManiacBodyRenderState> implements HandAnchor {
     public static final ModelLayerLocation LAYER =
             new ModelLayerLocation(Identifier.parse("manik:legacy_clown_body"), "main");
 
@@ -153,5 +153,16 @@ public final class LegacyClownBodyModel extends EntityModel<ManiacBodyRenderStat
         float legSwing = 0.6F * speed * stride;
         this.legR.xRot = Mth.cos(cycle) * legSwing - crouch * 0.4F;
         this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing - crouch * 0.4F;
+    }
+
+    @Override
+    public void toHand(boolean left, com.mojang.blaze3d.vertex.PoseStack poseStack) {
+        this.torso.translateAndRotate(poseStack);
+        this.chest.translateAndRotate(poseStack);
+        ModelPart arm = left ? this.armL : this.armR;
+        ModelPart fore = left ? this.foreL : this.foreR;
+        arm.translateAndRotate(poseStack);
+        fore.translateAndRotate(poseStack);
+        HandAnchor.finish(poseStack, 1.0F, 12.5F / 16.0F);
     }
 }

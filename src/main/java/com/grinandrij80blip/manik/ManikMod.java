@@ -72,6 +72,7 @@ public final class ManikMod {
             JumpscareHud.register();
             CarryHud.register();
             CarryRender.register();
+            HandItems.register();
             CinematicHud.register();
             WheelHud.register();
             HayHud.register();
