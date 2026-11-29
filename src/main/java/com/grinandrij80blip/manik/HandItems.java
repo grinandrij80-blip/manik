@@ -17,8 +17,8 @@ public final class HandItems {
         var state = event.getState();
         // Players with a custom body are invisible; the body draws the items itself.
         if (state.isInvisible) {
-            state.rightHandItem.clear();
-            state.leftHandItem.clear();
+            state.rightHandItemState.clear();
+            state.leftHandItemState.clear();
         }
         return false;
     }
