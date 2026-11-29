@@ -55,6 +55,7 @@ public final class GameCommands {
         dispatcher.register(ModelStyle.command());
         dispatcher.register(BlockLock.command());
         dispatcher.register(ItemWeight.command());
+        dispatcher.register(Items3D.command());
         dispatcher.register(Commands.literal("game")
                 .requires(MainControl::canUse)
                 .then(Commands.literal("main")

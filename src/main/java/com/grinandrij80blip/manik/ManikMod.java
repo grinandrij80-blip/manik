@@ -115,6 +115,7 @@ public final class ManikMod {
         TickEvent.PlayerTickEvent.Post.BUS.addListener(StaminaManager::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(ManiacBodyManager::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(SurvivorBodyManager::onPlayerTick);
+        TickEvent.PlayerTickEvent.Post.BUS.addListener(Items3D::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(PowerManager::onPlayerTick);
         TickEvent.ServerTickEvent.Post.BUS.addListener(ExitManager::onServerTick);
         TickEvent.ServerTickEvent.Post.BUS.addListener(CinematicManager::onServerTick);
