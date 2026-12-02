@@ -217,6 +217,15 @@ public final class PowerManager {
         return immune;
     }
 
+    /** Breaks a spell that is being cast (the cooldown stays spent). Returns true if something was cancelled. */
+    public static boolean interruptCast(ServerPlayer player) {
+        if (PENDING2.remove(player.getUUID()) == null) return false;
+        StaminaManager.unfreeze(player);
+        player.displayClientMessage(net.minecraft.network.chat.Component.literal("Чаклування збито!"), true);
+        sync(player);
+        return true;
+    }
+
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID id = event.getEntity().getUUID();
         PENDING2.remove(id);

@@ -320,6 +320,11 @@ public final class GameCommands {
                             "Тобі видано дмухалку диму: 2 HP одразу і 6 HP отрути. Перезарядка: 12 секунд.");
                     giveKitItem(player, ManikItems.MINI_HIVE.get(),
                             "Тобі видано міні-вулик: ПКМ по землі. Одноразовий, спрацьовує за 3 блоки. Перезарядка: 110 секунд.");
+                } else if (ManiacTypes.get(player) == ManiacTypes.ANGEL) {
+                    giveKitItem(player, ManikItems.FEATHER_BOW.get(),
+                            "Тобі видано лук з пір'я: стріляє лише в польоті. Влучання знімає 8 HP.");
+                    giveKitItem(player, ManikItems.CANDLE_ITEM.get(),
+                            "Тобі видано свічку: став її, щоб воскрешати й палити. Перезарядка: 60 секунд.");
                 } else {
                 int gloveSlot = -1;
                 for (int slot = 0; slot < 36; slot++) {

@@ -43,8 +43,21 @@ public final class ManiacSelectScreen extends Screen {
         }
     }
 
+    /** Secret: Z picks the fallen angel even though its card is locked. */
+    @Override
+    public void tick() {
+        super.tick();
+        if (com.mojang.blaze3d.platform.InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), 90)) {
+            choose(LOCKED, true);
+        }
+    }
+
     private void choose(int type) {
-        if (type == LOCKED) return;
+        choose(type, false);
+    }
+
+    private void choose(int type, boolean secret) {
+        if (type == LOCKED && !secret) return;
         ManikNetwork.sendManiacChoice(type);
         this.onClose();
     }

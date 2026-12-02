@@ -34,7 +34,8 @@ public final class ManiacSelection {
 
     public static void choose(ServerPlayer player, int type) {
         if (!active || !CHOICES.containsKey(player.getUUID())) return;
-        if (type != ManiacTypes.BRUTE && type != ManiacTypes.CLOWN && type != ManiacTypes.BEEKEEPER) return;
+        if (type != ManiacTypes.BRUTE && type != ManiacTypes.CLOWN && type != ManiacTypes.BEEKEEPER
+                && type != ManiacTypes.ANGEL) return;
         CHOICES.put(player.getUUID(), type);
     }
 

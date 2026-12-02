@@ -100,6 +100,15 @@ public final class StaminaManager {
         killer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 255, false, true, true));
     }
 
+    /** Ends a cast-freeze early. */
+    public static void unfreeze(ServerPlayer player) {
+        StaminaState state = STATES.get(player.getUUID());
+        if (state == null || player.level().getGameTime() >= state.frozenUntil) return;
+        state.frozenUntil = 0L;
+        state.jumpBlockedUntil = 0L;
+        player.removeEffect(MobEffects.SLOWNESS);
+    }
+
     /**
      * Stuns a maniac for the given number of ticks: no movement (maximum
      * slowness), no jumping (server lock plus the client-synced jump block),

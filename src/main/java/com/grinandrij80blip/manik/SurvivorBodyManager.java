@@ -25,9 +25,9 @@ public final class SurvivorBodyManager {
         boolean wanted = GameConfig.isRunning()
                 && player.isAlive()
                 && !player.isSpectator()
-                && player.getTags().contains("manik_survivor")
                 && !player.getTags().contains("manik_killer")
-                && !ExtraManiacs.isMinion(player);
+                && (player.getTags().contains("manik_survivor") || ExtraManiacs.isMinion(player));
+        boolean minion = ExtraManiacs.isMinion(player);
         UUID id = player.getUUID();
         if (!wanted) {
             removeBody(player);
@@ -35,9 +35,14 @@ public final class SurvivorBodyManager {
         }
 
         SurvivorBodyEntity body = BODIES.get(id);
+        if (body != null && (body instanceof MinionBodyEntity) != minion) {
+            body.discard();
+            body = null;
+        }
         if (body == null || body.isRemoved() || body.level() != level) {
             if (body != null) body.discard();
-            body = new SurvivorBodyEntity(ManikEntities.SURVIVOR_BODY.get(), level);
+            body = minion ? new MinionBodyEntity(ManikEntities.MINION_BODY.get(), level)
+                    : new SurvivorBodyEntity(ManikEntities.SURVIVOR_BODY.get(), level);
             body.setOwnerId(player.getId());
             body.setPos(player.getX(), player.getY(), player.getZ());
             level.addFreshEntity(body);

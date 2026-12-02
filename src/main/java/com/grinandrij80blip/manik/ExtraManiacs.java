@@ -265,31 +265,37 @@ public final class ExtraManiacs {
     public static final int HAY_SCREEN_TICKS = 4 * 20;
     public static final double HAY_RANGE = 8.0D;
 
-    /** Hay joke: hits the player you aim at within 8 blocks and fills their screen with straw for 4 s. */
+    /** Throws a hay bundle like a snowball; hayHit runs when it reaches a player. */
     public static void throwHay(ServerPlayer p, ItemStack stack) {
         if (p.getCooldowns().isOnCooldown(stack)) return;
-        Vec3 from = p.getEyePosition();
-        Vec3 end = from.add(p.getLookAngle().scale(HAY_RANGE));
-        ServerPlayer hit = null;
-        double best = Double.MAX_VALUE;
-        for (ServerPlayer t : p.level().getServer().getPlayerList().getPlayers()) {
-            if (t == p || !t.isAlive() || t.isSpectator() || t.level() != p.level()) continue;
-            var r = t.getBoundingBox().inflate(0.4).clip(from, end);
-            if (r.isPresent()) {
-                double d = from.distanceToSqr(r.get());
-                if (d < best) { best = d; hit = t; }
-            }
-        }
-        Sfx.at(p, SoundEvents.GRASS_BREAK, 1.0F, 1.2F);
-        if (hit == null) {
-            p.displayClientMessage(Component.literal("Сіно нікуди не влучило."), true);
-            return;
-        }
-        ManikNetwork.sendCinematic(hit, 6, HAY_SCREEN_TICKS);
-        hit.displayClientMessage(Component.literal("Тобі кинули сіном!"), true);
-        p.displayClientMessage(Component.literal("Влучив сіном: " + hit.getName().getString()), true);
+        Sfx.at(p, SoundEvents.SNOWBALL_THROW, 0.6F, 0.8F);
+        HayProjectile bundle = new HayProjectile(p.level(), p, stack.copyWithCount(1));
+        bundle.shootFromRotation(p, p.getXRot(), p.getYRot(), 0.0F, 1.5F, 1.0F);
+        p.level().addFreshEntity(bundle);
         p.getCooldowns().addCooldown(stack, 20);
         if (!p.getAbilities().instabuild) stack.shrink(1);
+    }
+
+    /** The bundle hit a player: straw over the screen, spell interrupted, and 15% for a 1 s stun. */
+    public static void hayHit(ServerPlayer thrower, ServerPlayer hit) {
+        ManikNetwork.sendCinematic(hit, 6, HAY_SCREEN_TICKS);
+        hit.displayClientMessage(Component.literal("Тобі кинули сіном!"), true);
+        thrower.displayClientMessage(Component.literal("Влучив сіном: " + hit.getName().getString()), true);
+        Sfx.at(hit, SoundEvents.GRASS_BREAK, 1.0F, 1.2F);
+        if (GameConfig.isRunning() && hit.getTags().contains("manik_killer")
+                && PowerManager.interruptCast(hit)) {
+            thrower.displayClientMessage(Component.literal("Сіно збило чаклування маніяка!"), true);
+        }
+        if (hit.getRandom().nextFloat() < 0.15F) {
+            if (GameConfig.isRunning() && hit.getTags().contains("manik_killer")) {
+                StaminaManager.stunKiller(hit, 20);
+            } else {
+                hit.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.SLOWNESS, 20, 255, false, true, true));
+            }
+            hit.displayClientMessage(Component.literal("Сіно оглушило тебе на 1 секунду!"), true);
+            thrower.displayClientMessage(Component.literal("Оглушив сіном!"), true);
+        }
     }
 
     // ---------------------------------------------------------------- honey

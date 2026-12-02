@@ -67,6 +67,25 @@ public final class ManikEntities {
                     .updateInterval(1)
                     .build(ENTITY_TYPES.key("survivor_body")));
 
+    public static final RegistryObject<EntityType<MinionBodyEntity>> MINION_BODY =
+            ENTITY_TYPES.register("minion_body", () -> EntityType.Builder
+                    .<MinionBodyEntity>of(MinionBodyEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F)
+                    .noSave()
+                    .noSummon()
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .build(ENTITY_TYPES.key("minion_body")));
+
+    public static final RegistryObject<EntityType<HayProjectile>> HAY_PROJECTILE =
+            ENTITY_TYPES.register("hay_projectile", () -> EntityType.Builder
+                    .<HayProjectile>of(HayProjectile::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .noSave()
+                    .clientTrackingRange(4)
+                    .updateInterval(10)
+                    .build(ENTITY_TYPES.key("hay_projectile")));
+
     public static final RegistryObject<EntityType<HelicopterEntity>> HELICOPTER =
             ENTITY_TYPES.register("helicopter", () -> EntityType.Builder
                     .<HelicopterEntity>of(HelicopterEntity::new, MobCategory.MISC)
@@ -83,6 +102,7 @@ public final class ManikEntities {
         event.put(BEEKEEPER_BODY.get(), LivingEntity.createLivingAttributes().build());
         event.put(ANGEL_BODY.get(), LivingEntity.createLivingAttributes().build());
         event.put(SURVIVOR_BODY.get(), LivingEntity.createLivingAttributes().build());
+        event.put(MINION_BODY.get(), LivingEntity.createLivingAttributes().build());
         event.put(HELICOPTER.get(), LivingEntity.createLivingAttributes().build());
     }
 

@@ -38,6 +38,10 @@ public final class ManiacClient {
         event.registerEntityRenderer(ManikEntities.SURVIVOR_BODY.get(), ctx -> new SurvivorBodyRenderer(ctx,
                 new SurvivorBodyModel(ctx.bakeLayer(SurvivorBodyModel.LAYER)))
                 .withSlim(ctx, new SurvivorBodyModel(ctx.bakeLayer(SurvivorBodyModel.LAYER_SLIM))));
+        event.registerEntityRenderer(ManikEntities.MINION_BODY.get(), ctx -> new SurvivorBodyRenderer(ctx,
+                new SurvivorBodyModel(ctx.bakeLayer(SurvivorBodyModel.LAYER))).asMinion());
+        event.registerEntityRenderer(ManikEntities.HAY_PROJECTILE.get(),
+                net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         event.registerEntityRenderer(ManikEntities.HELICOPTER.get(), HelicopterRenderer::new);
     }
 

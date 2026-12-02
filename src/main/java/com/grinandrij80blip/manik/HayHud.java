@@ -32,7 +32,7 @@ public final class HayHud {
         int h = mc.getWindow().getGuiScaledHeight();
         float fade = Math.min(1.0F, Math.min(t / 4.0F, (lengthTicks - t) / 10.0F));
         int a = Math.round(235 * fade);
-        for (int i = 0; i < 70; i++) {
+        for (int i = 0; i < 175; i++) {
             long seed = i * 7919L + 13;
             float sx = ((seed * 31) % 1000) / 1000.0F;
             float sy = ((seed * 17) % 1000) / 1000.0F;

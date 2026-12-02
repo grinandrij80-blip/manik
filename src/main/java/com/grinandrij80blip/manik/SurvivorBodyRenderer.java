@@ -18,7 +18,15 @@ public final class SurvivorBodyRenderer
         extends LivingEntityRenderer<ManiacBodyEntity, SurvivorRenderState, EntityModel<SurvivorRenderState>> {
     private static final Identifier FALLBACK =
             Identifier.parse("minecraft:textures/entity/player/wide/steve.png");
+    private static final Identifier MINION_SKIN = Identifier.parse("manik:textures/entity/survivor_minion.png");
     private SurvivorBodyRenderer slimRenderer;
+    private boolean minion;
+
+    /** Resurrected survivor: fixed masked-corpse texture and a slightly smaller body. */
+    public SurvivorBodyRenderer asMinion() {
+        this.minion = true;
+        return this;
+    }
 
     public SurvivorBodyRenderer(EntityRendererProvider.Context context, EntityModel<SurvivorRenderState> model) {
         super(context, model, 0.5F);
@@ -81,7 +89,8 @@ public final class SurvivorBodyRenderer
             if (player instanceof AbstractClientPlayer clientPlayer) {
                 var skin = clientPlayer.getSkin();
                 state.skin = skin.body().texturePath();
-                state.slim = skin.model().toString().equalsIgnoreCase("slim");
+                state.slim = !minion && skin.model().toString().equalsIgnoreCase("slim");
+                if (minion) state.skin = MINION_SKIN;
             }
             Minecraft minecraft = Minecraft.getInstance();
             state.hiddenFromOwner = owner == minecraft.player
@@ -93,6 +102,13 @@ public final class SurvivorBodyRenderer
     public void submit(SurvivorRenderState state, PoseStack poseStack,
                        SubmitNodeCollector collector, CameraRenderState cameraState) {
         if (state.hiddenFromOwner) return;
+        if (minion) {
+            poseStack.pushPose();
+            poseStack.scale(0.9F, 0.9F, 0.9F);
+            super.submit(state, poseStack, collector, cameraState);
+            poseStack.popPose();
+            return;
+        }
         if (state.slim && slimRenderer != null) {
             slimRenderer.submit(state, poseStack, collector, cameraState);
             return;
