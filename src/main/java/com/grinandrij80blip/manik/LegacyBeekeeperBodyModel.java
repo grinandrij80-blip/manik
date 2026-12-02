@@ -19,6 +19,8 @@ public final class LegacyBeekeeperBodyModel extends EntityModel<ManiacBodyRender
 
     private final ModelPart leg_r;
     private final ModelPart leg_l;
+    private final ModelPart shin_r;
+    private final ModelPart shin_l;
     private final ModelPart torso;
     private final ModelPart arm_r;
     private final ModelPart fore_r;
@@ -31,6 +33,8 @@ public final class LegacyBeekeeperBodyModel extends EntityModel<ManiacBodyRender
         super(root);
         this.leg_r = root.getChild("leg_r");
         this.leg_l = root.getChild("leg_l");
+        this.shin_r = this.leg_r.getChild("shin_r");
+        this.shin_l = this.leg_l.getChild("shin_l");
         this.torso = root.getChild("torso");
         this.arm_r = this.torso.getChild("arm_r");
         this.fore_r = this.arm_r.getChild("fore_r");
@@ -45,14 +49,22 @@ public final class LegacyBeekeeperBodyModel extends EntityModel<ManiacBodyRender
         PartDefinition root = mesh.getRoot();
         PartDefinition p_leg_r = root.addOrReplaceChild("leg_r",
                 CubeListBuilder.create()
-                        .texOffs(44, 36).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 11.0F, 6.0F)
-                        .texOffs(32, 70).addBox(-3.5F, 11.0F, -5.5F, 7.0F, 3.0F, 9.0F),
+                        .texOffs(44, 36).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 5.0F, 6.0F),
                 PartPose.offsetAndRotation(-5.0F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        p_leg_r.addOrReplaceChild("shin_r",
+                CubeListBuilder.create()
+                        .texOffs(44, 41).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 6.0F, 6.0F)
+                        .texOffs(32, 70).addBox(-3.5F, 6.0F, -5.5F, 7.0F, 3.0F, 9.0F),
+                PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition p_leg_l = root.addOrReplaceChild("leg_l",
                 CubeListBuilder.create()
-                        .texOffs(44, 36).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 11.0F, 6.0F)
-                        .texOffs(32, 70).addBox(-3.5F, 11.0F, -5.5F, 7.0F, 3.0F, 9.0F),
+                        .texOffs(44, 36).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 5.0F, 6.0F),
                 PartPose.offsetAndRotation(5.0F, 10.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        p_leg_l.addOrReplaceChild("shin_l",
+                CubeListBuilder.create()
+                        .texOffs(44, 41).addBox(-3.0F, 0.0F, -3.0F, 6.0F, 6.0F, 6.0F)
+                        .texOffs(32, 70).addBox(-3.5F, 6.0F, -5.5F, 7.0F, 3.0F, 9.0F),
+                PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition p_torso = root.addOrReplaceChild("torso",
                 CubeListBuilder.create()
                         .texOffs(0, 0).addBox(-10.0F, -24.0F, -6.0F, 20.0F, 24.0F, 12.0F)
@@ -122,6 +134,8 @@ public final class LegacyBeekeeperBodyModel extends EntityModel<ManiacBodyRender
 
         this.leg_r.xRot = Mth.cos(cycle) * 0.8F * speed - crouch * 0.4F;
         this.leg_l.xRot = Mth.cos(cycle + (float) Math.PI) * 0.8F * speed - crouch * 0.4F;
+        this.shin_r.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, false);
+        this.shin_l.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, true);
 
         boolean wings = state.wings;
         this.wing_r.visible = wings;

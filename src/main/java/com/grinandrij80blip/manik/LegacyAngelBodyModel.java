@@ -19,6 +19,8 @@ public final class LegacyAngelBodyModel extends EntityModel<ManiacBodyRenderStat
 
     private final ModelPart leg_r;
     private final ModelPart leg_l;
+    private final ModelPart shin_r;
+    private final ModelPart shin_l;
     private final ModelPart torso;
     private final ModelPart head;
     private final ModelPart jaw;
@@ -33,6 +35,8 @@ public final class LegacyAngelBodyModel extends EntityModel<ManiacBodyRenderStat
         super(root);
         this.leg_r = root.getChild("leg_r");
         this.leg_l = root.getChild("leg_l");
+        this.shin_r = this.leg_r.getChild("shin_r");
+        this.shin_l = this.leg_l.getChild("shin_l");
         this.torso = root.getChild("torso");
         this.head = this.torso.getChild("head");
         this.jaw = this.head.getChild("jaw");
@@ -49,12 +53,20 @@ public final class LegacyAngelBodyModel extends EntityModel<ManiacBodyRenderStat
         PartDefinition root = mesh.getRoot();
         PartDefinition p_leg_r = root.addOrReplaceChild("leg_r",
                 CubeListBuilder.create()
-                        .texOffs(56, 17).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 8.0F, 3.0F),
+                        .texOffs(56, 17).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F),
                 PartPose.offsetAndRotation(-1.5F, 16.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        p_leg_r.addOrReplaceChild("shin_r",
+                CubeListBuilder.create()
+                        .texOffs(56, 21).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F),
+                PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition p_leg_l = root.addOrReplaceChild("leg_l",
                 CubeListBuilder.create()
-                        .texOffs(56, 17).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 8.0F, 3.0F),
+                        .texOffs(56, 17).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F),
                 PartPose.offsetAndRotation(1.5F, 16.0F, 0.0F, 0.0F, 0.0F, 0.0F));
+        p_leg_l.addOrReplaceChild("shin_l",
+                CubeListBuilder.create()
+                        .texOffs(56, 21).addBox(-1.5F, 0.0F, -1.5F, 3.0F, 4.0F, 3.0F),
+                PartPose.offset(0.0F, 4.0F, 0.0F));
         PartDefinition p_torso = root.addOrReplaceChild("torso",
                 CubeListBuilder.create()
                         .texOffs(68, 17).addBox(-3.0F, -8.0F, -1.5F, 6.0F, 8.0F, 3.0F)
@@ -132,6 +144,8 @@ public final class LegacyAngelBodyModel extends EntityModel<ManiacBodyRenderStat
         this.fore_l.xRot = -0.3F;
         this.leg_r.xRot = Mth.cos(cycle) * 0.8F * speed - crouch * 0.4F;
         this.leg_l.xRot = Mth.cos(cycle + (float) Math.PI) * 0.8F * speed - crouch * 0.4F;
+        this.shin_r.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, false);
+        this.shin_l.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, true);
 
         // Wings: folded and twitching normally, spread and flapping while flying.
         boolean flying = state.wings;

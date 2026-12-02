@@ -13,7 +13,7 @@ import java.util.UUID;
 
 /**
  * Gives every living survivor the custom jointed body during a round (the real player is made invisible).
- * "/models old" switches back to the plain player model.
+ * It looks like the normal player; "/models old|new" only affects the maniacs.
  */
 public final class SurvivorBodyManager {
     private static final Map<UUID, SurvivorBodyEntity> BODIES = new HashMap<>();
@@ -27,8 +27,7 @@ public final class SurvivorBodyManager {
                 && !player.isSpectator()
                 && player.getTags().contains("manik_survivor")
                 && !player.getTags().contains("manik_killer")
-                && !ExtraManiacs.isMinion(player)
-                && !ModelStyle.isLegacy();
+                && !ExtraManiacs.isMinion(player);
         UUID id = player.getUUID();
         if (!wanted) {
             removeBody(player);

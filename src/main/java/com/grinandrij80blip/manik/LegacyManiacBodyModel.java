@@ -24,6 +24,8 @@ public final class LegacyManiacBodyModel extends EntityModel<ManiacBodyRenderSta
 
     private static final float DEG = 0.017453292F;
 
+    private final ModelPart shinR;
+    private final ModelPart shinL;
     private final ModelPart torso;
     private final ModelPart chest;
     private final ModelPart head;
@@ -45,6 +47,8 @@ public final class LegacyManiacBodyModel extends EntityModel<ManiacBodyRenderSta
         this.foreL = this.armL.getChild("fore_l");
         this.legR = root.getChild("leg_r");
         this.legL = root.getChild("leg_l");
+        this.shinR = this.legR.getChild("shin_r");
+        this.shinL = this.legL.getChild("shin_l");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -52,14 +56,22 @@ public final class LegacyManiacBodyModel extends EntityModel<ManiacBodyRenderSta
         PartDefinition root = mesh.getRoot();
         PartDefinition legR = root.addOrReplaceChild("leg_r",
                 CubeListBuilder.create()
-                        .texOffs(40, 18).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 10.0F, 4.0F)
-                        .texOffs(0, 46).addBox(-3.0F, 10.0F, -4.0F, 6.0F, 3.0F, 7.0F),
+                        .texOffs(40, 18).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F),
                 PartPose.offset(-3.0F, 11.0F, 0.0F));
+        legR.addOrReplaceChild("shin_r",
+                CubeListBuilder.create()
+                        .texOffs(40, 23).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F)
+                        .texOffs(0, 46).addBox(-3.0F, 5.0F, -4.0F, 6.0F, 3.0F, 7.0F),
+                PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition legL = root.addOrReplaceChild("leg_l",
                 CubeListBuilder.create()
-                        .texOffs(56, 18).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 10.0F, 4.0F)
-                        .texOffs(26, 46).addBox(-3.0F, 10.0F, -4.0F, 6.0F, 3.0F, 7.0F),
+                        .texOffs(56, 18).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F),
                 PartPose.offset(3.0F, 11.0F, 0.0F));
+        legL.addOrReplaceChild("shin_l",
+                CubeListBuilder.create()
+                        .texOffs(56, 23).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 5.0F, 4.0F)
+                        .texOffs(26, 46).addBox(-3.0F, 5.0F, -4.0F, 6.0F, 3.0F, 7.0F),
+                PartPose.offset(0.0F, 5.0F, 0.0F));
         PartDefinition torso = root.addOrReplaceChild("torso",
                 CubeListBuilder.create()
                         .texOffs(36, 33).addBox(-4.0F, -6.0F, -3.0F, 8.0F, 6.0F, 6.0F)
@@ -163,6 +175,8 @@ public final class LegacyManiacBodyModel extends EntityModel<ManiacBodyRenderSta
         float legSwing = 0.65F * speed * stride;
         this.legR.xRot = Mth.cos(cycle) * legSwing - crouch * 0.5F;
         this.legL.xRot = Mth.cos(cycle + (float) Math.PI) * legSwing - crouch * 0.5F;
+        this.shinR.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, false);
+        this.shinL.xRot = ManiacAnim.knee(cycle, speed, crouch, state.airborne, state.vy, true);
     }
 
     @Override
