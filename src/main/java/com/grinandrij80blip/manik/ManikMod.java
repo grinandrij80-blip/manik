@@ -116,6 +116,8 @@ public final class ManikMod {
         TickEvent.PlayerTickEvent.Post.BUS.addListener(ManiacBodyManager::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(SurvivorBodyManager::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(Items3D::onPlayerTick);
+        TickEvent.PlayerTickEvent.Post.BUS.addListener(HeartbeatManager::onPlayerTick);
+        TickEvent.PlayerTickEvent.Post.BUS.addListener(SoundsCommand::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(PowerManager::onPlayerTick);
         TickEvent.ServerTickEvent.Post.BUS.addListener(ExitManager::onServerTick);
         TickEvent.ServerTickEvent.Post.BUS.addListener(CinematicManager::onServerTick);
@@ -136,6 +138,7 @@ public final class ManikMod {
         ManikBlocks.BLOCKS.register(modBusGroup);
         ManikItems.ITEMS.register(modBusGroup);
         ManikEntities.ENTITY_TYPES.register(modBusGroup);
+        ManikSounds.SOUNDS.register(modBusGroup);
         CREATIVE_TABS.register(modBusGroup);
     }
 }

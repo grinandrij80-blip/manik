@@ -133,6 +133,16 @@ public final class GeneratorManager {
                     if (generator.strengthTicks >= 20) {
                         generator.strength = Math.min(100.0, generator.strength + (wrench ? 2.0 : 1.0));
                         generator.strengthTicks = 0;
+                        Sfx.at(level, targetedPos.getX() + 0.5, targetedPos.getY() + 0.5, targetedPos.getZ() + 0.5,
+                                ManikSounds.GENERATOR_WORK.get(), 0.9F, 1.0F);
+                        if (wrench) {
+                            Sfx.at(level, targetedPos.getX() + 0.5, targetedPos.getY() + 0.5, targetedPos.getZ() + 0.5,
+                                    ManikSounds.WRENCH_USE.get(), 0.8F, 1.0F);
+                        }
+                        if (generator.strength >= 100.0) {
+                            Sfx.at(level, targetedPos.getX() + 0.5, targetedPos.getY() + 0.5, targetedPos.getZ() + 0.5,
+                                    ManikSounds.GENERATOR_DONE.get(), 1.0F, 1.0F);
+                        }
                         if (generator.strength >= 100.0) {
                             int doneCount = Math.min(GameConfig.generators(), GameCommands.countReadyGenerators(level));
                             int value = doneCount * 1000 + GameConfig.generators();

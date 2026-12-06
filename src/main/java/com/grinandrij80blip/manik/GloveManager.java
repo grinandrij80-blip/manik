@@ -80,7 +80,7 @@ public final class GloveManager {
                 return true;
             }
 
-            Sfx.at(target, net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, 0.8F);
+            Sfx.at(target, ManikSounds.KNIFE_HIT.get(), 1.0F, 1.0F);
             attacker.getCooldowns().addCooldown(glove, COOLDOWN_TICKS);
             boolean hammer = glove.is(ManikItems.CLOWN_HAMMER.get());
             attacker.displayClientMessage(
@@ -133,7 +133,9 @@ public final class GloveManager {
             StaminaManager.stunKiller(target, stunTicks);
             Sfx.maniacHurt(target);
             if (stunGun) {
-                Sfx.at(target, net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_IMPACT, 0.6F, 1.8F);
+                Sfx.at(target, ManikSounds.STUN_ZAP.get(), 1.0F, 1.0F);
+            } else {
+                Sfx.at(target, ManikSounds.CROWBAR_HIT.get(), 1.0F, 1.0F);
             }
 
             if (stunGun) {
