@@ -135,10 +135,6 @@ public final class GeneratorManager {
                         generator.strengthTicks = 0;
                         Sfx.at(level, targetedPos.getX() + 0.5, targetedPos.getY() + 0.5, targetedPos.getZ() + 0.5,
                                 ManikSounds.GENERATOR_WORK.get(), 0.9F, 1.0F);
-                        if (wrench) {
-                            Sfx.at(level, targetedPos.getX() + 0.5, targetedPos.getY() + 0.5, targetedPos.getZ() + 0.5,
-                                    ManikSounds.WRENCH_USE.get(), 0.8F, 1.0F);
-                        }
                         if (generator.strength >= 100.0) {
                             Sfx.at(level, targetedPos.getX() + 0.5, targetedPos.getY() + 0.5, targetedPos.getZ() + 0.5,
                                     ManikSounds.GENERATOR_DONE.get(), 1.0F, 1.0F);

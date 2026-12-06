@@ -281,7 +281,7 @@ public final class ExtraManiacs {
         ManikNetwork.sendCinematic(hit, 6, HAY_SCREEN_TICKS);
         hit.displayClientMessage(Component.literal("Тобі кинули сіном!"), true);
         thrower.displayClientMessage(Component.literal("Влучив сіном: " + hit.getName().getString()), true);
-        Sfx.at(hit, ManikSounds.HAY_HIT.get(), 1.0F, 1.0F);
+        Sfx.at(hit, SoundEvents.GRASS_BREAK, 1.0F, 1.2F);
         if (GameConfig.isRunning() && hit.getTags().contains("manik_killer")
                 && PowerManager.interruptCast(hit)) {
             thrower.displayClientMessage(Component.literal("Сіно збило чаклування маніяка!"), true);
@@ -596,7 +596,6 @@ public final class ExtraManiacs {
             return;
         }
         t.hurt(attacker.damageSources().generic(), DAGGER_DAMAGE);
-        Sfx.at(t, ManikSounds.DAGGER_HIT.get(), 1.0F, 1.0F);
         attacker.getCooldowns().addCooldown(dagger, DAGGER_COOLDOWN);
         Sfx.at(t, SoundEvents.PLAYER_ATTACK_CRIT, 1.0F, 1.0F);
         t.displayClientMessage(Component.literal("Кинджал: -4 HP."), true);

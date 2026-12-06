@@ -28,15 +28,6 @@ public final class ManikSounds {
 
     public static final RegistryObject<SoundEvent> GENERATOR_WORK = reg("generator_work", 24);
     public static final RegistryObject<SoundEvent> GENERATOR_DONE = reg("generator_done", 9);
-    public static final RegistryObject<SoundEvent> HEARTBEAT = reg("heartbeat", 9);
-    public static final RegistryObject<SoundEvent> MEDKIT_USE = reg("medkit_use", 16);
-    public static final RegistryObject<SoundEvent> MEDKIT_DONE = reg("medkit_done", 11);
-    public static final RegistryObject<SoundEvent> KNIFE_HIT = reg("knife_hit", 12);
-    public static final RegistryObject<SoundEvent> DAGGER_HIT = reg("dagger_hit", 12);
-    public static final RegistryObject<SoundEvent> CROWBAR_HIT = reg("crowbar_hit", 19);
-    public static final RegistryObject<SoundEvent> STUN_ZAP = reg("stun_zap", 26);
-    public static final RegistryObject<SoundEvent> WRENCH_USE = reg("wrench_use", 9);
-    public static final RegistryObject<SoundEvent> HAY_HIT = reg("hay_hit", 8);
 
     public static SoundEvent get(String name) {
         RegistryObject<SoundEvent> object = BY_NAME.get(name);

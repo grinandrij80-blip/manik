@@ -8,50 +8,5 @@
     "sounds": [
       "manik:generator_done"
     ]
-  },
-  "heartbeat": {
-    "sounds": [
-      "manik:heartbeat"
-    ]
-  },
-  "medkit_use": {
-    "sounds": [
-      "manik:medkit_use"
-    ]
-  },
-  "medkit_done": {
-    "sounds": [
-      "manik:medkit_done"
-    ]
-  },
-  "knife_hit": {
-    "sounds": [
-      "manik:knife_hit"
-    ]
-  },
-  "dagger_hit": {
-    "sounds": [
-      "manik:dagger_hit"
-    ]
-  },
-  "crowbar_hit": {
-    "sounds": [
-      "manik:crowbar_hit"
-    ]
-  },
-  "stun_zap": {
-    "sounds": [
-      "manik:stun_zap"
-    ]
-  },
-  "wrench_use": {
-    "sounds": [
-      "manik:wrench_use"
-    ]
-  },
-  "hay_hit": {
-    "sounds": [
-      "manik:hay_hit"
-    ]
   }
 }
