@@ -26,6 +26,7 @@ public final class ManikSounds {
         return object;
     }
 
+    public static final RegistryObject<SoundEvent> HEARTBEAT = reg("heartbeat", 9);
     public static final RegistryObject<SoundEvent> GENERATOR_WORK = reg("generator_work", 24);
     public static final RegistryObject<SoundEvent> GENERATOR_DONE = reg("generator_done", 9);
 

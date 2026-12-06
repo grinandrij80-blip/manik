@@ -8,5 +8,10 @@
     "sounds": [
       "manik:generator_done"
     ]
+  },
+  "heartbeat": {
+    "sounds": [
+      "manik:heartbeat"
+    ]
   }
 }
