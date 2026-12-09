@@ -17,6 +17,10 @@ public final class ModelStyle {
         return legacy;
     }
 
+    public static void setLegacy(boolean value) {
+        legacy = value;
+    }
+
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
         return Commands.literal("models")
                 .requires(MainControl::canUse)

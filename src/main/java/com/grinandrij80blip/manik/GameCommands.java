@@ -325,7 +325,7 @@ public final class GameCommands {
                     giveKitItem(player, ManikItems.FEATHER_BOW.get(),
                             "Тобі видано лук з пір'я: стріляє лише в польоті. Влучання знімає 8 HP.");
                     giveKitItem(player, ManikItems.CANDLE_ITEM.get(),
-                            "Тобі видано свічку: став її, щоб воскрешати й палити. Перезарядка: 60 секунд.");
+                            "Тобі видано свічку: став її, щоб воскрешати й палити. Перезарядка: 45 секунд.");
                 } else {
                 int gloveSlot = -1;
                 for (int slot = 0; slot < 36; slot++) {

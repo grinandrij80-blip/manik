@@ -35,6 +35,7 @@ public final class ClownBodyModel extends EntityModel<ManiacBodyRenderState> imp
     private final ModelPart armR;
     private final ModelPart foreR;
     private final ModelPart hammer;
+    private final ModelPart balloon;
     private final ModelPart armL;
     private final ModelPart foreL;
 
@@ -50,6 +51,7 @@ public final class ClownBodyModel extends EntityModel<ManiacBodyRenderState> imp
         this.armR = this.chest.getChild("arm_r");
         this.foreR = this.armR.getChild("fore_r");
         this.hammer = this.foreR.getChild("hammer");
+        this.balloon = this.foreR.getChild("balloon");
         this.armL = this.chest.getChild("arm_l");
         this.foreL = this.armL.getChild("fore_l");
     }
@@ -59,25 +61,25 @@ public final class ClownBodyModel extends EntityModel<ManiacBodyRenderState> imp
         PartDefinition root = mesh.getRoot();
         PartDefinition p_leg_r = root.addOrReplaceChild("leg_r",
                 CubeListBuilder.create()
-                        .texOffs(248, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F),
+                        .texOffs(360, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F),
                 PartPose.offsetAndRotation(-10.0F, -84.048F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_shin_r = p_leg_r.addOrReplaceChild("shin_r",
                 CubeListBuilder.create()
-                        .texOffs(296, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F)
-                        .texOffs(64, 68).addBox(-10.0F, 48.0F, -24.0F, 20.0F, 12.0F, 36.0F),
+                        .texOffs(408, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F)
+                        .texOffs(184, 68).addBox(-10.0F, 48.0F, -24.0F, 20.0F, 12.0F, 36.0F),
                 PartPose.offsetAndRotation(0.0F, 48.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_leg_l = root.addOrReplaceChild("leg_l",
                 CubeListBuilder.create()
-                        .texOffs(344, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F),
+                        .texOffs(456, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F),
                 PartPose.offsetAndRotation(10.0F, -84.048F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_shin_l = p_leg_l.addOrReplaceChild("shin_l",
                 CubeListBuilder.create()
-                        .texOffs(392, 0).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F)
-                        .texOffs(176, 68).addBox(-10.0F, 48.0F, -24.0F, 20.0F, 12.0F, 36.0F),
+                        .texOffs(0, 68).addBox(-6.0F, 0.0F, -6.0F, 12.0F, 48.0F, 12.0F)
+                        .texOffs(296, 68).addBox(-10.0F, 48.0F, -24.0F, 20.0F, 12.0F, 36.0F),
                 PartPose.offsetAndRotation(0.0F, 48.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_torso = root.addOrReplaceChild("torso",
                 CubeListBuilder.create()
-                        .texOffs(416, 68).addBox(-12.0F, -20.0F, -8.0F, 24.0F, 20.0F, 16.0F),
+                        .texOffs(128, 128).addBox(-12.0F, -20.0F, -8.0F, 24.0F, 20.0F, 16.0F),
                 PartPose.offsetAndRotation(0.0F, -84.048F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_chest = p_torso.addOrReplaceChild("chest",
                 CubeListBuilder.create()
@@ -86,34 +88,40 @@ public final class ClownBodyModel extends EntityModel<ManiacBodyRenderState> imp
         PartDefinition p_head = p_chest.addOrReplaceChild("head",
                 CubeListBuilder.create()
                         .texOffs(88, 0).addBox(-16.0F, -36.0F, -16.0F, 32.0F, 36.0F, 32.0F)
-                        .texOffs(400, 120).addBox(-4.0F, -16.0F, -24.0F, 8.0F, 8.0F, 8.0F)
-                        .texOffs(0, 120).addBox(-28.0F, -28.0F, -8.0F, 12.0F, 16.0F, 16.0F)
-                        .texOffs(56, 120).addBox(16.0F, -28.0F, -8.0F, 12.0F, 16.0F, 16.0F)
-                        .texOffs(112, 120).addBox(-8.0F, -52.0F, -8.0F, 16.0F, 16.0F, 16.0F)
-                        .texOffs(176, 120).addBox(-20.0F, -4.0F, -12.0F, 40.0F, 8.0F, 24.0F),
+                        .texOffs(96, 176).addBox(-4.0F, -16.0F, -24.0F, 8.0F, 8.0F, 8.0F)
+                        .texOffs(208, 128).addBox(-28.0F, -28.0F, -8.0F, 12.0F, 16.0F, 16.0F)
+                        .texOffs(264, 128).addBox(16.0F, -28.0F, -8.0F, 12.0F, 16.0F, 16.0F)
+                        .texOffs(320, 128).addBox(-8.0F, -52.0F, -8.0F, 16.0F, 16.0F, 16.0F)
+                        .texOffs(384, 128).addBox(-20.0F, -4.0F, -12.0F, 40.0F, 8.0F, 24.0F),
                 PartPose.offsetAndRotation(0.0F, -52.0F, 0.0F, -0.3F, 0.0F, 0.0F));
         PartDefinition p_arm_r = p_chest.addOrReplaceChild("arm_r",
                 CubeListBuilder.create()
-                        .texOffs(440, 0).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F),
+                        .texOffs(56, 68).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F),
                 PartPose.offsetAndRotation(-20.0F, -44.0F, 0.0F, -0.15F, 0.0F, 0.08F));
         PartDefinition p_fore_r = p_arm_r.addOrReplaceChild("fore_r",
                 CubeListBuilder.create()
-                        .texOffs(472, 0).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F)
-                        .texOffs(304, 120).addBox(-6.0F, 44.0F, -6.0F, 12.0F, 12.0F, 12.0F),
+                        .texOffs(88, 68).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F)
+                        .texOffs(0, 176).addBox(-6.0F, 44.0F, -6.0F, 12.0F, 12.0F, 12.0F),
                 PartPose.offsetAndRotation(0.0F, 44.0F, 0.0F, -0.2F, 0.0F, 0.0F));
         PartDefinition p_hammer = p_fore_r.addOrReplaceChild("hammer",
                 CubeListBuilder.create()
                         .texOffs(216, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 60.0F, 8.0F)
-                        .texOffs(288, 68).addBox(-20.0F, 52.0F, -12.0F, 40.0F, 24.0F, 24.0F),
+                        .texOffs(0, 128).addBox(-20.0F, 52.0F, -12.0F, 40.0F, 24.0F, 24.0F),
                 PartPose.offsetAndRotation(0.0F, 50.0F, 0.0F, -1.2F, 0.0F, 0.0F));
+        PartDefinition p_balloon = p_fore_r.addOrReplaceChild("balloon",
+                CubeListBuilder.create()
+                        .texOffs(48, 68).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 56.0F, 2.0F)
+                        .texOffs(248, 0).addBox(-14.0F, 56.0F, -14.0F, 28.0F, 36.0F, 28.0F)
+                        .texOffs(128, 176).addBox(-3.0F, 52.0F, -3.0F, 6.0F, 4.0F, 6.0F),
+                PartPose.offsetAndRotation(0.0F, 50.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_arm_l = p_chest.addOrReplaceChild("arm_l",
                 CubeListBuilder.create()
-                        .texOffs(0, 68).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F),
+                        .texOffs(120, 68).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F),
                 PartPose.offsetAndRotation(20.0F, -44.0F, 0.0F, -0.15F, 0.0F, -0.08F));
         PartDefinition p_fore_l = p_arm_l.addOrReplaceChild("fore_l",
                 CubeListBuilder.create()
-                        .texOffs(32, 68).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F)
-                        .texOffs(352, 120).addBox(-6.0F, 44.0F, -6.0F, 12.0F, 12.0F, 12.0F),
+                        .texOffs(152, 68).addBox(-4.0F, 0.0F, -4.0F, 8.0F, 44.0F, 8.0F)
+                        .texOffs(48, 176).addBox(-6.0F, 44.0F, -6.0F, 12.0F, 12.0F, 12.0F),
                 PartPose.offsetAndRotation(0.0F, 44.0F, 0.0F, -0.2F, 0.0F, 0.0F));
         return LayerDefinition.create(mesh, 512, 512);
     }
@@ -165,6 +173,16 @@ public final class ClownBodyModel extends EntityModel<ManiacBodyRenderState> imp
         this.armL.zRot = -0.08F - sway - Math.abs(armSwingL) * 0.08F - Math.abs(slamL) * 0.2F;
         this.foreR.xRot = -0.2F - Math.abs(slamR) * 0.2F - Math.abs(armSwingR) * 0.3F - breathe * 0.04F;
         this.foreL.xRot = -0.2F - Math.abs(slamL) * 0.3F - Math.abs(armSwingL) * 0.3F + breathe * 0.04F;
+
+        // Falling from a height: the clown pulls out a red balloon, holds it overhead, the mallet is stowed.
+        this.balloon.visible = state.wings;
+        this.hammer.visible = !state.wings;
+        if (state.wings) {
+            this.armR.xRot = -2.9F + Mth.sin(age * 0.08F) * 0.05F;
+            this.armR.zRot = 0.1F;
+            this.foreR.xRot = -0.05F;
+            this.balloon.zRot = Mth.sin(age * 0.1F) * 0.08F;
+        }
 
         float legSwing = 0.6F * speed * stride;
         this.legR.xRot = Mth.cos(cycle) * legSwing - crouch * 0.4F;

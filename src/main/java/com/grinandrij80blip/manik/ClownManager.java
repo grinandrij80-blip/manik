@@ -42,8 +42,37 @@ public final class ClownManager {
         Sfx.toPlayer(victim, SoundEvents.ENDERMAN_SCREAM, 0.8F, 1.4F);
     }
 
+    // ---- red balloon: falling from a height, the clown pulls one out and floats down ----
+    private static final Set<UUID> GLIDING = new HashSet<>();
+    private static final double GLIDE_FALL_SPEED = -0.1D;
+
+    public static boolean isGliding(ServerPlayer player) {
+        return GLIDING.contains(player.getUUID());
+    }
+
+    private static void glide(ServerPlayer player) {
+        boolean clown = ManiacTypes.get(player) == ManiacTypes.CLOWN && player.getTags().contains("manik_killer");
+        UUID id = player.getUUID();
+        if (!clown || player.onGround() || player.isInWater() || player.getAbilities().flying
+                || player.isFallFlying() || player.isPassenger()) {
+            GLIDING.remove(id);
+            return;
+        }
+        if (!GLIDING.contains(id)) {
+            if (player.fallDistance > 3.5F && player.getDeltaMovement().y < -0.4D) GLIDING.add(id);
+            else return;
+        }
+        net.minecraft.world.phys.Vec3 v = player.getDeltaMovement();
+        if (v.y < GLIDE_FALL_SPEED) {
+            player.setDeltaMovement(v.x, GLIDE_FALL_SPEED, v.z);
+            player.hurtMarked = true;
+        }
+        player.resetFallDistance();
+    }
+
     /** A soft rubber-shoe squeak while the clown is invisible and walking. */
     public static void onPlayerTick(ServerPlayer player) {
+        glide(player);
         if (!INVISIBLE.contains(player.getUUID())) return;
         double dx = player.getX() - player.xo;
         double dz = player.getZ() - player.zo;

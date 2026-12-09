@@ -19,6 +19,10 @@ public final class ManiacSelectScreen extends Screen {
     /** The fallen angel is not selectable yet. */
     private static final int LOCKED = 3;
 
+    /** Client-side memory of the lever (server default is the new models). */
+    private static boolean oldModels = false;
+    private Button styleButton;
+
     private final long startNanos = System.nanoTime();
     private final int totalTicks;
 
@@ -41,6 +45,16 @@ public final class ManiacSelectScreen extends Screen {
             button.active = i != LOCKED;
             this.addRenderableWidget(button);
         }
+        styleButton = Button.builder(styleLabel(), b -> {
+            oldModels = !oldModels;
+            ManikNetwork.sendManiacChoice(oldModels ? ManiacSelection.STYLE_OLD : ManiacSelection.STYLE_NEW);
+            b.setMessage(styleLabel());
+        }).bounds(30, 6, 140, 20).build();
+        this.addRenderableWidget(styleButton);
+    }
+
+    private static Component styleLabel() {
+        return Component.literal("Моделі: " + (oldModels ? "СТАРІ" : "НОВІ") + "  (перемкнути)");
     }
 
     /** Secret: Z picks the fallen angel even though its card is locked. */
@@ -123,6 +137,11 @@ public final class ManiacSelectScreen extends Screen {
         int by = cardY() + cardH() + 10;
         g.fill(bx, by, bx + bw, by + 5, 0xFF2A2A2A);
         g.fill(bx, by, bx + Math.round(bw * left), by + 5, 0xFFE6B93A);
+        // lever next to the model-style button: handle up = new models, down = old
+        int lx = 16, ly = 16;
+        g.fill(lx - 6, ly + 4, lx + 6, ly + 8, 0xFF3A3A3A);
+        g.fill(lx - 1, oldModels ? ly : ly - 10, lx + 1, ly + 4, 0xFFB0B0B0);
+        g.fill(lx - 3, (oldModels ? ly : ly - 10) - 3, lx + 3, (oldModels ? ly : ly - 10) + 1, oldModels ? 0xFF888888 : 0xFFE6B93A);
         String hint = "Не обереш — вибір випаде випадково";
         g.drawString(mc.font, hint, (this.width - mc.font.width(hint)) / 2, by + 9, 0xFFAAAAAA);
     }

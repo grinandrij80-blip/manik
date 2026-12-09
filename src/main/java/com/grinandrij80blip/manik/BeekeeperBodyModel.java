@@ -57,57 +57,63 @@ public final class BeekeeperBodyModel extends EntityModel<ManiacBodyRenderState>
         PartDefinition root = mesh.getRoot();
         PartDefinition p_leg_r = root.addOrReplaceChild("leg_r",
                 CubeListBuilder.create()
-                        .texOffs(112, 216).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 24.0F, 24.0F),
+                        .texOffs(0, 160).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 24.0F, 24.0F),
                 PartPose.offsetAndRotation(-20.0F, -32.048F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_shin_r = p_leg_r.addOrReplaceChild("shin_r",
                 CubeListBuilder.create()
-                        .texOffs(128, 268).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 20.0F, 24.0F)
-                        .texOffs(208, 216).addBox(-14.0F, 20.0F, -22.0F, 28.0F, 12.0F, 36.0F),
+                        .texOffs(448, 160).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 20.0F, 24.0F)
+                        .texOffs(96, 160).addBox(-14.0F, 20.0F, -22.0F, 28.0F, 12.0F, 36.0F),
                 PartPose.offsetAndRotation(0.0F, 24.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_leg_l = root.addOrReplaceChild("leg_l",
                 CubeListBuilder.create()
-                        .texOffs(336, 216).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 24.0F, 24.0F),
+                        .texOffs(224, 160).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 24.0F, 24.0F),
                 PartPose.offsetAndRotation(20.0F, -32.048F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_shin_l = p_leg_l.addOrReplaceChild("shin_l",
                 CubeListBuilder.create()
-                        .texOffs(224, 268).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 20.0F, 24.0F)
-                        .texOffs(0, 268).addBox(-14.0F, 20.0F, -22.0F, 28.0F, 12.0F, 36.0F),
+                        .texOffs(544, 160).addBox(-12.0F, 0.0F, -12.0F, 24.0F, 20.0F, 24.0F)
+                        .texOffs(320, 160).addBox(-14.0F, 20.0F, -22.0F, 28.0F, 12.0F, 36.0F),
                 PartPose.offsetAndRotation(0.0F, 24.0F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_torso = root.addOrReplaceChild("torso",
                 CubeListBuilder.create()
-                        .texOffs(0, 0).addBox(-40.0F, -96.0F, -24.0F, 80.0F, 96.0F, 48.0F)
-                        .texOffs(80, 144).addBox(-42.0F, -36.0F, -26.0F, 84.0F, 12.0F, 52.0F)
-                        .texOffs(320, 268).addBox(-20.0F, -108.0F, -16.0F, 40.0F, 12.0F, 32.0F),
+                        .texOffs(272, 0).addBox(-38.0F, -32.0F, -24.0F, 76.0F, 32.0F, 48.0F)
+                        .texOffs(0, 0).addBox(-42.0F, -72.0F, -26.0F, 84.0F, 40.0F, 52.0F)
+                        .texOffs(0, 92).addBox(-38.0F, -96.0F, -22.0F, 76.0F, 24.0F, 44.0F)
+                        .texOffs(240, 92).addBox(-42.0F, -36.0F, -26.0F, 84.0F, 12.0F, 52.0F)
+                        .texOffs(640, 160).addBox(-20.0F, -108.0F, -16.0F, 40.0F, 12.0F, 32.0F)
+                        .texOffs(512, 92).addBox(-58.0F, -104.0F, -18.0F, 32.0F, 20.0F, 36.0F)
+                        .texOffs(648, 92).addBox(26.0F, -104.0F, -18.0F, 32.0F, 20.0F, 36.0F)
+                        .texOffs(680, 0).addBox(-24.0F, -88.0F, 22.0F, 48.0F, 56.0F, 16.0F)
+                        .texOffs(472, 208).addBox(-26.0F, -34.0F, -6.0F, 52.0F, 12.0F, 12.0F),
                 PartPose.offsetAndRotation(0.0F, -32.048F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_arm_r = p_torso.addOrReplaceChild("arm_r",
                 CubeListBuilder.create()
-                        .texOffs(256, 0).addBox(-10.0F, 0.0F, -10.0F, 20.0F, 56.0F, 20.0F),
+                        .texOffs(520, 0).addBox(-10.0F, 0.0F, -10.0F, 20.0F, 56.0F, 20.0F),
                 PartPose.offsetAndRotation(-52.0F, -80.0F, 0.0F, 0.0F, 0.0F, 0.1F));
         PartDefinition p_fore_r = p_arm_r.addOrReplaceChild("fore_r",
                 CubeListBuilder.create()
-                        .texOffs(416, 0).addBox(-10.0F, 0.0F, -10.0F, 20.0F, 52.0F, 20.0F)
-                        .texOffs(352, 144).addBox(-14.0F, 48.0F, -14.0F, 28.0F, 24.0F, 28.0F),
+                        .texOffs(808, 0).addBox(-10.0F, 0.0F, -10.0F, 20.0F, 52.0F, 20.0F)
+                        .texOffs(784, 92).addBox(-14.0F, 48.0F, -14.0F, 28.0F, 24.0F, 28.0F),
                 PartPose.offsetAndRotation(0.0F, 56.0F, 0.0F, -0.2F, 0.0F, 0.0F));
         PartDefinition p_arm_l = p_torso.addOrReplaceChild("arm_l",
                 CubeListBuilder.create()
-                        .texOffs(336, 0).addBox(-10.0F, 0.0F, -10.0F, 20.0F, 56.0F, 20.0F),
+                        .texOffs(600, 0).addBox(-10.0F, 0.0F, -10.0F, 20.0F, 56.0F, 20.0F),
                 PartPose.offsetAndRotation(52.0F, -80.0F, 0.0F, 0.0F, 0.0F, -0.1F));
         PartDefinition p_fore_l = p_arm_l.addOrReplaceChild("fore_l",
                 CubeListBuilder.create()
-                        .texOffs(0, 144).addBox(-10.0F, 0.0F, -10.0F, 20.0F, 52.0F, 20.0F)
-                        .texOffs(0, 216).addBox(-14.0F, 48.0F, -14.0F, 28.0F, 24.0F, 28.0F),
+                        .texOffs(888, 0).addBox(-10.0F, 0.0F, -10.0F, 20.0F, 52.0F, 20.0F)
+                        .texOffs(896, 92).addBox(-14.0F, 48.0F, -14.0F, 28.0F, 24.0F, 28.0F),
                 PartPose.offsetAndRotation(0.0F, 56.0F, 0.0F, -0.2F, 0.0F, 0.0F));
         PartDefinition p_wing_r = p_torso.addOrReplaceChild("wing_r",
                 CubeListBuilder.create()
-                        .texOffs(0, 316).addBox(-64.0F, -2.0F, 0.0F, 64.0F, 4.0F, 36.0F)
-                        .texOffs(0, 356).addBox(-44.0F, -2.0F, 32.0F, 44.0F, 4.0F, 24.0F),
+                        .texOffs(784, 160).addBox(-64.0F, -2.0F, 0.0F, 64.0F, 4.0F, 36.0F)
+                        .texOffs(200, 208).addBox(-44.0F, -2.0F, 32.0F, 44.0F, 4.0F, 24.0F),
                 PartPose.offsetAndRotation(-24.0F, -72.0F, 26.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition p_wing_l = p_torso.addOrReplaceChild("wing_l",
                 CubeListBuilder.create()
-                        .texOffs(200, 316).addBox(0.0F, -2.0F, 0.0F, 64.0F, 4.0F, 36.0F)
-                        .texOffs(136, 356).addBox(0.0F, -2.0F, 32.0F, 44.0F, 4.0F, 24.0F),
+                        .texOffs(0, 208).addBox(0.0F, -2.0F, 0.0F, 64.0F, 4.0F, 36.0F)
+                        .texOffs(336, 208).addBox(0.0F, -2.0F, 32.0F, 44.0F, 4.0F, 24.0F),
                 PartPose.offsetAndRotation(24.0F, -72.0F, 26.0F, 0.0F, 0.0F, 0.0F));
-        return LayerDefinition.create(mesh, 512, 512);
+        return LayerDefinition.create(mesh, 1024, 1024);
     }
 
     @Override

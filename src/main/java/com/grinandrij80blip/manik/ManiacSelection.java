@@ -32,8 +32,15 @@ public final class ManiacSelection {
         if (CHOICES.isEmpty()) finish(server);
     }
 
+    public static final int STYLE_OLD = 100;
+    public static final int STYLE_NEW = 101;
+
     public static void choose(ServerPlayer player, int type) {
         if (!active || !CHOICES.containsKey(player.getUUID())) return;
+        if (type == STYLE_NEW || type == STYLE_OLD) { // lever in the selection window
+            ModelStyle.setLegacy(type == STYLE_OLD);
+            return;
+        }
         if (type != ManiacTypes.BRUTE && type != ManiacTypes.CLOWN && type != ManiacTypes.BEEKEEPER
                 && type != ManiacTypes.ANGEL) return;
         CHOICES.put(player.getUUID(), type);

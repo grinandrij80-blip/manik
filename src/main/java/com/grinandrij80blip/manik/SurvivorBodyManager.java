@@ -52,6 +52,7 @@ public final class SurvivorBodyManager {
         body.setYRot(player.getYRot());
         body.setXRot(player.getXRot());
         body.setYHeadRot(player.getYHeadRot());
+        body.setLegacy(ModelStyle.isLegacy());
 
         if (player.tickCount % 10 == 0 || !player.hasEffect(MobEffects.INVISIBILITY)) {
             player.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 40, 0, false, false, false));

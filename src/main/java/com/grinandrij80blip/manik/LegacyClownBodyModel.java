@@ -30,6 +30,8 @@ public final class LegacyClownBodyModel extends EntityModel<ManiacBodyRenderStat
     private final ModelPart armR;
     private final ModelPart armL;
     private final ModelPart foreR;
+    private final ModelPart hammer;
+    private final ModelPart balloon;
     private final ModelPart foreL;
     private final ModelPart legR;
     private final ModelPart legL;
@@ -42,6 +44,8 @@ public final class LegacyClownBodyModel extends EntityModel<ManiacBodyRenderStat
         this.armR = this.chest.getChild("arm_r");
         this.armL = this.chest.getChild("arm_l");
         this.foreR = this.armR.getChild("fore_r");
+        this.hammer = this.foreR.getChild("hammer");
+        this.balloon = this.foreR.getChild("balloon");
         this.foreL = this.armL.getChild("fore_l");
         this.legR = root.getChild("leg_r");
         this.legL = root.getChild("leg_l");
@@ -102,6 +106,11 @@ public final class LegacyClownBodyModel extends EntityModel<ManiacBodyRenderStat
                         .texOffs(78, 0).addBox(-1.0F, -2.0F, -1.0F, 2.0F, 15.0F, 2.0F)
                         .texOffs(56, 27).addBox(-5.0F, 13.0F, -3.0F, 10.0F, 6.0F, 6.0F),
                 PartPose.offsetAndRotation(0.0F, 12.5F, 0.0F, -1.2F, 0.0F, 0.0F));
+        foreR.addOrReplaceChild("balloon",
+                CubeListBuilder.create()
+                        .texOffs(104, 13).addBox(-0.5F, 0.0F, -0.5F, 1.0F, 6.0F, 1.0F)
+                        .texOffs(86, 13).addBox(-2.0F, 6.0F, -2.0F, 4.0F, 5.0F, 4.0F),
+                PartPose.offsetAndRotation(0.0F, 12.5F, 0.0F, 0.0F, 0.0F, 0.0F));
         PartDefinition armL = chest.addOrReplaceChild("arm_l",
                 CubeListBuilder.create()
                         .texOffs(102, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 11.0F, 2.0F),
@@ -161,6 +170,16 @@ public final class LegacyClownBodyModel extends EntityModel<ManiacBodyRenderStat
         this.armL.zRot = -0.08F - sway - Math.abs(armSwingL) * 0.08F - Math.abs(slamL) * 0.2F;
         this.foreR.xRot = -0.2F - Math.abs(slamR) * 0.2F - Math.abs(armSwingR) * 0.3F - breathe * 0.04F;
         this.foreL.xRot = -0.2F - Math.abs(slamL) * 0.3F - Math.abs(armSwingL) * 0.3F + breathe * 0.04F;
+
+        // Falling from a height: red balloon overhead, mallet stowed.
+        this.balloon.visible = state.wings;
+        this.hammer.visible = !state.wings;
+        if (state.wings) {
+            this.armR.xRot = -2.9F + Mth.sin(age * 0.08F) * 0.05F;
+            this.armR.zRot = 0.1F;
+            this.foreR.xRot = -0.05F;
+            this.balloon.zRot = Mth.sin(age * 0.1F) * 0.08F;
+        }
 
         float legSwing = 0.6F * speed * stride;
         this.legR.xRot = Mth.cos(cycle) * legSwing - crouch * 0.4F;

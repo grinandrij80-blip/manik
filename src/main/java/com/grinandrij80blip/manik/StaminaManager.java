@@ -50,6 +50,7 @@ public final class StaminaManager {
     }
 
     private static void setWalkSpeed(ServerPlayer player, double value) {
+        if (ExtraManiacs.isMinion(player)) value *= 0.9D; // resurrected survivor is 10% slower
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed != null && Math.abs(speed.getBaseValue() - value) > 0.000001D) {
             speed.setBaseValue(value);

@@ -20,6 +20,7 @@ public final class SurvivorBodyRenderer
             Identifier.parse("minecraft:textures/entity/player/wide/steve.png");
     private static final Identifier MINION_SKIN = Identifier.parse("manik:textures/entity/survivor_minion.png");
     private SurvivorBodyRenderer slimRenderer;
+    private static final Identifier MINION_SKIN_HD = Identifier.parse("manik:textures/entity/survivor_minion_hd.png");
     private boolean minion;
 
     /** Resurrected survivor: fixed masked-corpse texture and a slightly smaller body. */
@@ -62,6 +63,7 @@ public final class SurvivorBodyRenderer
         state.hiddenFromOwner = false;
         state.crouch = Mth.lerp(partialTick, entity.crouchO, entity.crouch);
         HandItems.clear(state);
+        state.legacy = entity.isLegacy();
         state.skin = null;
         state.slim = false;
         state.sprinting = false;
@@ -90,7 +92,7 @@ public final class SurvivorBodyRenderer
                 var skin = clientPlayer.getSkin();
                 state.skin = skin.body().texturePath();
                 state.slim = !minion && skin.model().toString().equalsIgnoreCase("slim");
-                if (minion) state.skin = MINION_SKIN;
+                if (minion) state.skin = state.legacy ? MINION_SKIN : MINION_SKIN_HD; // new = detailed 256 px
             }
             Minecraft minecraft = Minecraft.getInstance();
             state.hiddenFromOwner = owner == minecraft.player

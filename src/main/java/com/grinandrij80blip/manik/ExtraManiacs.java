@@ -61,7 +61,7 @@ public final class ExtraManiacs {
     public static final int BOW_HIT_COOLDOWN = 10 * 20;
     public static final int BOW_MISS_COOLDOWN = 16;          // 0.8 s
     public static final double BOW_RANGE = 60.0D;
-    public static final int CANDLE_ITEM_COOLDOWN = 60 * 20;
+    public static final int CANDLE_ITEM_COOLDOWN = 45 * 20;
     public static final double ANGEL_FLIGHT_TICKS = 50.0D;   // 2.5 s of flight
     public static final double ANGEL_REGEN_PER_TICK = 50.0D / 80.0D; // full in 4 s
     public static final int ANGEL_STUN_TICKS = 5 * 20;
@@ -518,6 +518,7 @@ public final class ExtraManiacs {
         int t = ManiacTypes.get(p);
         if (t == ManiacTypes.BEEKEEPER) return flightLeft(p) > 0;
         if (t == ManiacTypes.ANGEL) return p.getAbilities().flying;
+        if (t == ManiacTypes.CLOWN) return ClownManager.isGliding(p); // red balloon
         return false;
     }
 
