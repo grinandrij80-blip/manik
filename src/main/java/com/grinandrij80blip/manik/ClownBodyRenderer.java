@@ -64,7 +64,7 @@ public final class ClownBodyRenderer
             state.walkSpeed = player.walkAnimation.speed(partialTick);
             state.attack = player.getAttackAnim(partialTick);
 
-            // From the maniac's own eyes the camera sits inside the model, so hide it.
+            // From the maniac's own eyes only the head is hidden (the models skip it), so the body, legs and arms stay visible.
             Minecraft minecraft = Minecraft.getInstance();
             state.hiddenFromOwner = owner == minecraft.player
                     && minecraft.options.getCameraType().isFirstPerson();
@@ -74,7 +74,6 @@ public final class ClownBodyRenderer
     @Override
     public void submit(ManiacBodyRenderState state, PoseStack poseStack,
                        SubmitNodeCollector collector, CameraRenderState cameraState) {
-        if (state.hiddenFromOwner) return;
         super.submit(state, poseStack, collector, cameraState);
     }
 }

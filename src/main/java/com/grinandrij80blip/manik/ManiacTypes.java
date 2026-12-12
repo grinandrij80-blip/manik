@@ -26,6 +26,11 @@ public final class ManiacTypes {
     /** Player scale of a maniac: the Fallen Angel is low, the others are tall. */
     public static double scale(Player player) {
         int t = get(player);
+        if (!ModelStyle.isLegacy()) {
+            // New hi-res models: scaled so the eyes sit in the model's head (camera = head level).
+            if (t == BRUTE) return 1.2D;
+            if (t == CLOWN) return 1.9D;
+        }
         return t == ANGEL ? 0.75D : t == BEEKEEPER ? 1.4D : 1.6D;
     }
 

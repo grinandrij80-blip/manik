@@ -92,7 +92,7 @@ public final class PowerManager {
             READY_AT.put(player.getUUID(), now + COOLDOWN_TICKS);
             player.addEffect(new MobEffectInstance(MobEffects.SPEED, DURATION_TICKS, 2, false, false, true));
             player.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, DURATION_TICKS, 3, false, false, true));
-            player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, DURATION_TICKS, 0, false, false, true));
+            player.addEffect(new MobEffectInstance(MobEffects.NAUSEA, DURATION_TICKS * 2, 0, false, false, true)); // nausea lasts twice as long
             jumpscareSurvivors(player);
         } else {
             if (left(READY_AT2, player) > 0 || PENDING2.containsKey(player.getUUID())) return;
