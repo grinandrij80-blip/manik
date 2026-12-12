@@ -91,7 +91,7 @@ public final class ExtraBodyRenderer
             state.vy = (float) player.getDeltaMovement().y;
             HandItems.fill(state, player);
 
-            // From the maniac's own eyes only the head is hidden (the models skip it), so the body, legs and arms stay visible.
+            // From the maniac's own eyes the camera sits inside the model, so hide it.
             Minecraft minecraft = Minecraft.getInstance();
             state.hiddenFromOwner = owner == minecraft.player
                     && minecraft.options.getCameraType().isFirstPerson();
@@ -101,6 +101,7 @@ public final class ExtraBodyRenderer
     @Override
     public void submit(ManiacBodyRenderState state, PoseStack poseStack,
                        SubmitNodeCollector collector, CameraRenderState cameraState) {
+        if (state.hiddenFromOwner) return;
         if (state.legacy && legacyRenderer != null) {
             legacyRenderer.submit(state, poseStack, collector, cameraState);
             return;

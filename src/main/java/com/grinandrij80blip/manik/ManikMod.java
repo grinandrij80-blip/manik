@@ -69,7 +69,6 @@ public final class ManikMod {
             PowerHud.register();
             ExitHud.register();
             ShakeClient.register();
-            FirstPersonEye.register();
             JumpscareHud.register();
             CarryHud.register();
             CarryRender.register();

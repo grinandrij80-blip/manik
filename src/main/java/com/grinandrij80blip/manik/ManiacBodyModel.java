@@ -149,7 +149,6 @@ public final class ManiacBodyModel extends EntityModel<ManiacBodyRenderState> im
     @Override
     public void setupAnim(ManiacBodyRenderState state) {
         super.setupAnim(state);
-        this.head.visible = !state.hiddenFromOwner; // first person: no own head in the camera
 
         float crouch = state.crouch;
         float speed = Math.min(1.0F, state.walkSpeed);
