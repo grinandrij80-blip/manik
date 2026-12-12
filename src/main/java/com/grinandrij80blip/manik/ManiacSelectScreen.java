@@ -12,12 +12,11 @@ public final class ManiacSelectScreen extends Screen {
             {"НЕКРОМАНТ", "Спо1: Ривок — швидкість, стрибок", "Спо2: Око — сліпота виживших", "Зброя: Ніж некроманта", "Пастки: Капкан, розтяжка"},
             {"КЛОУН", "Спо1: Невидимість до удару", "Спо2: Коробка з сюрпризом", "Зброя: Циркова кувалда", "Пастки: Капкан, рука"},
             {"БДЖОЛЯР", "Спо1: Крила — політ 3 с", "Спо2: Бджолині посланці", "Зброя: Дмухалка диму", "Пастки: Капкан, міні-вулик"},
-            {"ПАДШИЙ АНГЕЛ", "Спо1: ???", "Спо2: ???", "Зброя: ???", "Пастки: ???"},
+            {"ПАДШИЙ АНГЕЛ", "Політ: 2,5 с, відновлюється за 4 с", "Зброя: Лук з пір'я (лише в польоті)", "Свічка: воскрешає й палить", "Невисокий і швидко літає"},
     };
     private static final int[] ACCENT = {0xC21B1B, 0xB0388C, 0xE6B93A, 0x666666};
     private static final int COUNT = 4;
-    /** The fallen angel is not selectable yet. */
-    private static final int LOCKED = 3;
+    private static final int LOCKED = -1;   // nothing is locked any more
 
     /** Client-side memory of the lever (server default is the new models). */
     private static boolean oldModels = false;
@@ -40,7 +39,7 @@ public final class ManiacSelectScreen extends Screen {
     protected void init() {
         for (int i = 0; i < COUNT; i++) {
             final int type = i;
-            Button button = Button.builder(Component.literal(i == LOCKED ? "ПІЗНІШЕ" : "ОБРАТИ"), b -> choose(type))
+            Button button = Button.builder(Component.literal("ОБРАТИ"), b -> choose(type))
                     .bounds(cardX(i) + 8, cardY() + cardH() - 26, cardW() - 16, 20).build();
             button.active = i != LOCKED;
             this.addRenderableWidget(button);
@@ -55,15 +54,6 @@ public final class ManiacSelectScreen extends Screen {
 
     private static Component styleLabel() {
         return Component.literal("Моделі: " + (oldModels ? "СТАРІ" : "НОВІ") + "  (перемкнути)");
-    }
-
-    /** Secret: Z picks the fallen angel even though its card is locked. */
-    @Override
-    public void tick() {
-        super.tick();
-        if (com.mojang.blaze3d.platform.InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), 90)) {
-            choose(LOCKED, true);
-        }
     }
 
     private void choose(int type) {

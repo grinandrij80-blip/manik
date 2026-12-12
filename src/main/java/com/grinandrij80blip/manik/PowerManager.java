@@ -24,7 +24,7 @@ public final class PowerManager {
     /** The maniac freezes this long before power 2 takes effect. */
     public static final int FREEZE2_TICKS = 30;
     /** Powers start the round charged to 35%. */
-    private static final double START_CHARGE = 0.35;
+    private static final double START_CHARGE = 0.30;
     public static final int COOLDOWN2_TICKS = 120 * 20;
     /** Clown: gift box power cooldown. */
     public static final int CLOWN_COOLDOWN2_TICKS = 150 * 20;
@@ -177,16 +177,10 @@ public final class PowerManager {
 
         long now = player.level().getGameTime();
         if (!READY_AT.containsKey(id)) {
-            // First tick of a round for this maniac: powers start 35% charged.
+            // First tick of a round for this maniac: powers start 30% charged.
             int mt = ManiacTypes.get(player);
-            if (mt >= ManiacTypes.BEEKEEPER && TestMode.isActive()) {
-                // In /test the new maniacs start with both powers ready.
-                READY_AT.put(id, now);
-                READY_AT2.put(id, now);
-            } else {
-                READY_AT.put(id, now + Math.round(total1(mt) * (1.0 - START_CHARGE)));
-                READY_AT2.put(id, now + Math.round(total2(mt) * (1.0 - START_CHARGE)));
-            }
+            READY_AT.put(id, now + Math.round(total1(mt) * (1.0 - START_CHARGE)));
+            READY_AT2.put(id, now + Math.round(total2(mt) * (1.0 - START_CHARGE)));
         }
         Long pending = PENDING2.get(id);
         if (pending != null && StaminaManager.isStunned(player)) {

@@ -69,6 +69,7 @@ public final class ManikMod {
             PowerHud.register();
             ExitHud.register();
             ShakeClient.register();
+            FirstPersonEye.register();
             JumpscareHud.register();
             CarryHud.register();
             CarryRender.register();
@@ -80,6 +81,7 @@ public final class ManikMod {
             HandTrapClient.register();
         }
         RegisterCommandsEvent.BUS.addListener(GameCommands::onRegisterCommands);
+        net.minecraftforge.event.server.ServerStartingEvent.BUS.addListener(event -> ItemWeight.load(event.getServer()));
         BlockEvent.EntityPlaceEvent.BUS.addListener(SpawnPointManager::onBlockPlace);
         BlockEvent.EntityPlaceEvent.BUS.addListener(
                 (java.util.function.Predicate<BlockEvent.EntityPlaceEvent>) TrapManager::onBlockPlace);

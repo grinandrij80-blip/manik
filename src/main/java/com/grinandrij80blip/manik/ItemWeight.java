@@ -13,6 +13,25 @@ public final class ItemWeight {
     public static final double MIN_SPEED = 0.4D;
 
     private static boolean enabled = true;
+    private static final String FILE = "manik_weight.txt";
+
+    /** The setting is stored in the world folder, so it survives leaving and re-entering the world. */
+    public static void load(net.minecraft.server.MinecraftServer server) {
+        enabled = true;
+        try {
+            java.nio.file.Path file = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve(FILE);
+            if (java.nio.file.Files.exists(file)) enabled = !"off".equals(java.nio.file.Files.readString(file).trim());
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void save(net.minecraft.server.MinecraftServer server) {
+        try {
+            java.nio.file.Path file = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve(FILE);
+            java.nio.file.Files.writeString(file, enabled ? "on" : "off");
+        } catch (Exception ignored) {
+        }
+    }
 
     public static boolean isEnabled() {
         return enabled;
@@ -28,11 +47,13 @@ public final class ItemWeight {
                 })
                 .then(net.minecraft.commands.Commands.literal("on").executes(ctx -> {
                     enabled = true;
+                    save(ctx.getSource().getServer());
                     ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Вагу предметів увімкнено."), true);
                     return 1;
                 }))
                 .then(net.minecraft.commands.Commands.literal("off").executes(ctx -> {
                     enabled = false;
+                    save(ctx.getSource().getServer());
                     ctx.getSource().sendSuccess(() -> net.minecraft.network.chat.Component.literal("Вагу предметів вимкнено."), true);
                     return 1;
                 }));
