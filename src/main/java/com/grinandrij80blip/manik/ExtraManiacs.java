@@ -368,7 +368,7 @@ public final class ExtraManiacs {
         CANDLES.put(c.id, c);
         p.getCooldowns().addCooldown(stack, CANDLE_ITEM_COOLDOWN);
         Sfx.at(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.FIRECHARGE_USE, 0.8F, 1.2F);
-        p.displayClientMessage(Component.literal("Свічку запалено (1 Е). Енергія свічок: " + candleEnergy() + "/" + MAX_CANDLE_ENERGY + ". Перезарядка: 60 с."), true);
+        p.displayClientMessage(Component.literal("Свічку запалено (1 Е). Енергія свічок: " + candleEnergy() + "/" + MAX_CANDLE_ENERGY + ". Перезарядка: 45 с."), true);
     }
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
