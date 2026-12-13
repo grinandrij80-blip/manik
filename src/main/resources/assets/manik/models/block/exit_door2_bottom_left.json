@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_bottom_left",
+  "textures": {
+    "bottom": "manik:block/exit_door2_bottom",
+    "top": "manik:block/exit_door2_top"
+  }
+}

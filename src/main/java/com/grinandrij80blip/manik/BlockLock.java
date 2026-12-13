@@ -8,7 +8,12 @@ import net.minecraftforge.event.level.BlockEvent;
 
 /** /blocks lock | unlock: nobody can break blocks while locked. */
 public final class BlockLock {
+    private static final String FILE = "manik_blocks_lock.txt";
     private static boolean locked;
+
+    public static void load(net.minecraft.server.MinecraftServer server) {
+        locked = WorldSetting.load(server, FILE, false);
+    }
 
     public static boolean isLocked() {
         return locked;
@@ -29,11 +34,13 @@ public final class BlockLock {
                 })
                 .then(Commands.literal("lock").executes(ctx -> {
                     locked = true;
+                    WorldSetting.save(ctx.getSource().getServer(), FILE, locked);
                     ctx.getSource().sendSuccess(() -> Component.literal("Ламання блоків заборонено для всіх."), true);
                     return 1;
                 }))
                 .then(Commands.literal("unlock").executes(ctx -> {
                     locked = false;
+                    WorldSetting.save(ctx.getSource().getServer(), FILE, locked);
                     ctx.getSource().sendSuccess(() -> Component.literal("Ламання блоків знову дозволено."), true);
                     return 1;
                 }));

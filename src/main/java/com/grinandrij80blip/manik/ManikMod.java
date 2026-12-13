@@ -80,7 +80,12 @@ public final class ManikMod {
             HandTrapClient.register();
         }
         RegisterCommandsEvent.BUS.addListener(GameCommands::onRegisterCommands);
-        net.minecraftforge.event.server.ServerStartingEvent.BUS.addListener(event -> ItemWeight.load(event.getServer()));
+        net.minecraftforge.event.server.ServerStartingEvent.BUS.addListener(event -> {
+            ItemWeight.load(event.getServer());
+            ModelStyle.load(event.getServer());
+            BlockLock.load(event.getServer());
+            Items3D.load(event.getServer());
+        });
         BlockEvent.EntityPlaceEvent.BUS.addListener(SpawnPointManager::onBlockPlace);
         BlockEvent.EntityPlaceEvent.BUS.addListener(
                 (java.util.function.Predicate<BlockEvent.EntityPlaceEvent>) TrapManager::onBlockPlace);

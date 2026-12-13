@@ -11,14 +11,20 @@ import java.util.List;
 
 /** /models old|new: which set of maniac 3D models everybody sees (old low-res or new hi-res). */
 public final class ModelStyle {
+    private static final String FILE = "manik_old_models.txt";
     private static boolean legacy;
+
+    public static void load(net.minecraft.server.MinecraftServer server) {
+        legacy = WorldSetting.load(server, FILE, false);
+    }
 
     public static boolean isLegacy() {
         return legacy;
     }
 
-    public static void setLegacy(boolean value) {
+    public static void setLegacy(net.minecraft.server.MinecraftServer server, boolean value) {
         legacy = value;
+        WorldSetting.save(server, FILE, value);
     }
 
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
@@ -33,8 +39,8 @@ public final class ModelStyle {
                         .suggests((ctx, b) -> SharedSuggestionProvider.suggest(List.of("old", "new"), b))
                         .executes(ctx -> {
                             String v = StringArgumentType.getString(ctx, "style").toLowerCase();
-                            if (v.equals("old") || v.equals("старі")) legacy = true;
-                            else if (v.equals("new") || v.equals("нові")) legacy = false;
+                            if (v.equals("old") || v.equals("старі")) setLegacy(ctx.getSource().getServer(), true);
+                            else if (v.equals("new") || v.equals("нові")) setLegacy(ctx.getSource().getServer(), false);
                             else {
                                 ctx.getSource().sendFailure(Component.literal("Використай: /models old або /models new"));
                                 return 0;

@@ -21,7 +21,12 @@ public final class Items3D {
     private static final Set<String> NAMES = Set.of("medkit", "canister", "crowbar", "stun_gun", "wrench",
             "macadamia", "hay", "smoker", "mini_hive", "feather_bow", "candle_item", "dagger", "honey_bottle",
             "clown_hammer", "mark_glove", "tripwire");
+    private static final String FILE = "manik_items3d.txt";
     private static boolean enabled;
+
+    public static void load(net.minecraft.server.MinecraftServer server) {
+        enabled = WorldSetting.load(server, FILE, false);
+    }
 
     public static boolean isEnabled() {
         return enabled;
@@ -57,6 +62,7 @@ public final class Items3D {
 
     private static int set(CommandSourceStack source, boolean value) {
         enabled = value;
+        WorldSetting.save(source.getServer(), FILE, value);
         for (ServerPlayer p : source.getServer().getPlayerList().getPlayers()) apply(p);
         source.sendSuccess(() -> Component.literal(value ? "3D-предмети увімкнено." : "3D-предмети вимкнено."), true);
         return 1;
