@@ -187,6 +187,27 @@ public final class SurvivorBodyModel extends EntityModel<SurvivorRenderState> im
             this.foreR.xRot = -0.25F;
             this.foreL.xRot = -0.25F;
         }
+
+        // a lit flashlight is pointed where the player looks
+        float aim = state.xRot * DEG;
+        if (state.aimRight) {
+            this.armR.xRot = -0.35F + aim * 0.7F;
+            this.armR.yRot = 0.0F;
+            this.armR.zRot = 0.05F;
+            this.foreR.xRot = -1.2F + aim * 0.3F;
+        }
+        if (state.aimLeft) {
+            this.armL.xRot = -0.35F + aim * 0.7F;
+            this.armL.yRot = 0.0F;
+            this.armL.zRot = -0.05F;
+            this.foreL.xRot = -1.2F + aim * 0.3F;
+        }
+    }
+
+    /** Moves the pose to the head, for the headlamp. */
+    public void toHead(com.mojang.blaze3d.vertex.PoseStack poseStack) {
+        this.torso.translateAndRotate(poseStack);
+        this.head.translateAndRotate(poseStack);
     }
 
     @Override

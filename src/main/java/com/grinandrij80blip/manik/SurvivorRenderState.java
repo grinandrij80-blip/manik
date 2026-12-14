@@ -8,4 +8,9 @@ public final class SurvivorRenderState extends ManiacBodyRenderState {
     public boolean slim;
     public boolean sprinting;
     public boolean carrying;
+
+    public boolean aimRight;
+    public boolean aimLeft;
+    public final net.minecraft.client.renderer.item.ItemStackRenderState headItem =
+            new net.minecraft.client.renderer.item.ItemStackRenderState();
 }

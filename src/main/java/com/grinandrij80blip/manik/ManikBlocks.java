@@ -58,6 +58,11 @@ public final class ManikBlocks {
             () -> new ManikHandTrapBlock(BlockBehaviour.Properties.of().setId(BLOCKS.key("hand_trap"))
                     .mapColor(MapColor.COLOR_GRAY).strength(-1.0F).noOcclusion().noCollision()));
 
+    public static final RegistryObject<Block> FLASHLIGHT_GLOW = BLOCKS.register("flashlight_glow",
+            () -> new FlashlightGlowBlock(BlockBehaviour.Properties.of().setId(BLOCKS.key("flashlight_glow"))
+                    .replaceable().noCollision().noOcclusion().noLootTable().instabreak()
+                    .lightLevel(state -> state.getValue(FlashlightGlowBlock.LEVEL))));
+
     public static final RegistryObject<Item> ITEM_SPAWN_ITEM = ITEMS.register("item_spawn",
             () -> new BlockItem(ITEM_SPAWN.get(), new Item.Properties().setId(ITEMS.key("item_spawn"))));
     public static final RegistryObject<Item> GENERATOR_SPAWN_ITEM = ITEMS.register("generator_spawn",

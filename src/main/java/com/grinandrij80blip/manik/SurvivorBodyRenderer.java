@@ -32,6 +32,7 @@ public final class SurvivorBodyRenderer
     public SurvivorBodyRenderer(EntityRendererProvider.Context context, EntityModel<SurvivorRenderState> model) {
         super(context, model, 0.5F);
         this.addLayer(new HandItemLayer<>(this));
+        this.addLayer(new HeadItemLayer(this));
     }
 
     public SurvivorBodyRenderer withSlim(EntityRendererProvider.Context context, EntityModel<SurvivorRenderState> slim) {
@@ -68,6 +69,9 @@ public final class SurvivorBodyRenderer
         state.slim = false;
         state.sprinting = false;
         state.carrying = false;
+        state.aimRight = false;
+        state.aimLeft = false;
+        state.headItem.clear();
 
         Entity owner = entity.getOwner();
         if (owner instanceof LivingEntity player) {
@@ -86,6 +90,16 @@ public final class SurvivorBodyRenderer
             state.vy = (float) player.getDeltaMovement().y;
             state.sprinting = player.isSprinting();
             HandItems.fill(state, player);
+            boolean rightHanded = player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+            boolean mainLit = isLit(player.getMainHandItem());
+            boolean offLit = isLit(player.getOffhandItem());
+            state.aimRight = rightHanded ? mainLit : offLit;
+            state.aimLeft = rightHanded ? offLit : mainLit;
+            var helmet = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+            if (helmet.is(ManikItems.HEADLAMP.get())) {
+                Minecraft.getInstance().getItemModelResolver().updateForTopItem(state.headItem, helmet,
+                        net.minecraft.world.item.ItemDisplayContext.HEAD, Minecraft.getInstance().level, null, 0);
+            }
             state.carrying = CarryState.carrierId() == player.getId();
 
             if (player instanceof AbstractClientPlayer clientPlayer) {
@@ -98,6 +112,10 @@ public final class SurvivorBodyRenderer
             state.hiddenFromOwner = owner == minecraft.player
                     && minecraft.options.getCameraType().isFirstPerson();
         }
+    }
+
+    private static boolean isLit(net.minecraft.world.item.ItemStack stack) {
+        return stack.is(ManikItems.FLASHLIGHT.get()) && FlashlightItem.isOn(stack);
     }
 
     @Override

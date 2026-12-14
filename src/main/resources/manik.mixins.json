@@ -4,7 +4,8 @@
   "package": "com.grinandrij80blip.manik.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "LightTextureMixin"
+    "LightTextureMixin",
+    "AttributeProbeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

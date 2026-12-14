@@ -49,6 +49,8 @@ public final class ManikMod {
                         output.accept(ManikItems.CROWBAR.get());
                         output.accept(ManikItems.STUN_GUN.get());
                         output.accept(ManikItems.WRENCH.get());
+                        output.accept(ManikItems.FLASHLIGHT.get());
+                        output.accept(ManikItems.HEADLAMP.get());
                         output.accept(ManikItems.TRIPWIRE.get());
                         output.accept(ManikItems.MARK_GLOVE.get());
                         output.accept(ManikItems.CLOWN_HAMMER.get());
@@ -124,6 +126,10 @@ public final class ManikMod {
         TickEvent.PlayerTickEvent.Post.BUS.addListener(SurvivorBodyManager::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(Items3D::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(NightSettings::onPlayerTick);
+        TickEvent.PlayerTickEvent.Post.BUS.addListener(FlashlightManager::onPlayerTick);
+        TickEvent.ServerTickEvent.Post.BUS.addListener(FlashlightManager::onServerTick);
+        net.minecraftforge.event.server.ServerStoppingEvent.BUS.addListener(
+                event -> FlashlightManager.clearAll(event.getServer()));
         TickEvent.PlayerTickEvent.Post.BUS.addListener(HeartbeatManager::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(SoundsCommand::onPlayerTick);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(PowerManager::onPlayerTick);

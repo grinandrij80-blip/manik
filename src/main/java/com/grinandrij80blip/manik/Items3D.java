@@ -20,7 +20,8 @@ import java.util.Set;
 public final class Items3D {
     private static final Set<String> NAMES = Set.of("medkit", "canister", "crowbar", "stun_gun", "wrench",
             "macadamia", "hay", "smoker", "mini_hive", "feather_bow", "candle_item", "dagger", "honey_bottle",
-            "clown_hammer", "mark_glove", "tripwire");
+            "clown_hammer", "mark_glove", "tripwire",
+            "flashlight", "headlamp");
     private static final String FILE = "manik_items3d.txt";
     private static boolean enabled;
 

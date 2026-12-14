@@ -65,6 +65,20 @@ public final class ManikItems {
     public static final RegistryObject<Item> HONEY_BOTTLE = ITEMS.register("honey_bottle",
             () -> new ExtraItems.Honey(new Item.Properties().setId(ITEMS.key("honey_bottle")).stacksTo(16)));
 
+    public static final RegistryObject<Item> FLASHLIGHT = ITEMS.register("flashlight",
+            () -> new FlashlightItem(new Item.Properties()
+                    .setId(ITEMS.key("flashlight"))
+                    .durability(FlashlightItem.DURABILITY)));
+
+    public static final RegistryObject<Item> HEADLAMP = ITEMS.register("headlamp",
+            () -> new HeadlampItem(new Item.Properties()
+                    .setId(ITEMS.key("headlamp"))
+                    .durability(FlashlightItem.DURABILITY)
+                    .component(net.minecraft.core.component.DataComponents.EQUIPPABLE,
+                            net.minecraft.world.item.equipment.Equippable
+                                    .builder(net.minecraft.world.entity.EquipmentSlot.HEAD)
+                                    .setSwappable(true).setDamageOnHurt(false).build())));
+
     public static final RegistryObject<Item> HAY = ITEMS.register("hay",
             () -> new ExtraItems.Hay(new Item.Properties().setId(ITEMS.key("hay")).stacksTo(4)));
 

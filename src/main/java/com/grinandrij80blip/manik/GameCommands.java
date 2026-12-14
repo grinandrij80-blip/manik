@@ -231,6 +231,20 @@ public final class GameCommands {
         }
 
         // Remaining item points receive only utility loot: 50% crowbar, 50% medkit. Traps are issued to killers.
+        // Flashlights: survivors - 2 or - 1 (50/50), headlamps: that number / 1.5 rounded up.
+        int survivorCount = shuffledPlayers.size() - killers;
+        int flashlights = Math.max(0, survivorCount
+                - (java.util.concurrent.ThreadLocalRandom.current().nextBoolean() ? 2 : 1));
+        int headlamps = (int) Math.ceil(flashlights / 1.5D);
+        List<net.minecraft.world.item.Item> lamps = new ArrayList<>();
+        for (int i = 0; i < flashlights; i++) lamps.add(ManikItems.FLASHLIGHT.get());
+        for (int i = 0; i < headlamps; i++) lamps.add(ManikItems.HEADLAMP.get());
+        int freePoints = itemSpawns.size() - canisterCount;
+        if (lamps.size() > freePoints) {
+            server.getPlayerList().broadcastSystemMessage(Component.literal("MANIK: мало жовтих точок, ліхтариків з'явиться "
+                    + freePoints + " із " + lamps.size() + "."), false);
+        }
+
         for (int i = canisterCount; i < itemSpawns.size(); i++) {
             BlockPos itemPos = itemSpawns.get(i);
             // 10% stun gun, 5% hay (joke), 10% nut, 30% crowbar, 25% medkit, 20% wrench.
@@ -240,7 +254,9 @@ public final class GameCommands {
                     : utilityRoll < 25 ? ManikItems.MACADAMIA.get()
                     : utilityRoll < 55 ? ManikItems.CROWBAR.get()
                     : utilityRoll < 80 ? ManikItems.MEDKIT.get() : ManikItems.WRENCH.get();
-            net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(utilityChoice);
+            int lamp = i - canisterCount;
+            net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(
+                    lamp < lamps.size() ? lamps.get(lamp) : utilityChoice);
             net.minecraft.world.entity.item.ItemEntity utilityItem = new net.minecraft.world.entity.item.ItemEntity(
                     level, itemPos.getX() + 0.5, itemPos.getY() + 0.05, itemPos.getZ() + 0.5, stack);
             utilityItem.setUnlimitedLifetime();

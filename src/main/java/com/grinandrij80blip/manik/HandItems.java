@@ -19,6 +19,7 @@ public final class HandItems {
         if (state.isInvisible) {
             state.rightHandItemState.clear();
             state.leftHandItemState.clear();
+            state.headItem.clear();
         }
         return false;
     }
