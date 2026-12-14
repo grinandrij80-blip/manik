@@ -57,6 +57,7 @@ public final class GameCommands {
         dispatcher.register(ItemWeight.command());
         dispatcher.register(Items3D.command());
         dispatcher.register(SoundsCommand.command());
+        dispatcher.register(NightSettings.command());
         dispatcher.register(Commands.literal("game")
                 .requires(MainControl::canUse)
                 .then(Commands.literal("main")

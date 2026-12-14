@@ -49,3 +49,9 @@ tasks.named('processResources', ProcessResources) {
         expand replaceProperties
     }
 }
+
+tasks.named('jar', Jar) {
+    manifest {
+        attributes 'MixinConfigs': 'manik.mixins.json'
+    }
+}

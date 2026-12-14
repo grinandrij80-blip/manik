@@ -15,6 +15,7 @@ public final class ManikNetwork {
 
     private record ExitSyncPacket(int phase, int ticksLeft) {}
     private record ShakePacket(int ticks) {}
+    private record NightPacket(int level) {}
     private record CarryPacket(boolean carrying) {}
     private record CarrierPacket(int entityId) {}
     private record JumpscarePacket(int kind) {}
@@ -36,7 +37,7 @@ public final class ManikNetwork {
     private record PowerSyncPacket(int cooldown1, int active1, int cooldown2, int active2, boolean enabled, int type) {}
 
     private static final SimpleChannel CHANNEL =
-            ChannelBuilder.named("manik:main").networkProtocolVersion(15).simpleChannel();
+            ChannelBuilder.named("manik:main").networkProtocolVersion(16).simpleChannel();
 
     private static final StreamCodec<RegistryFriendlyByteBuf, UseInputPacket> USE_INPUT_CODEC =
             StreamCodec.of(
@@ -140,6 +141,11 @@ public final class ManikNetwork {
     private static final StreamCodec<RegistryFriendlyByteBuf, BlowDonePacket> BLOW_DONE_CODEC =
             StreamCodec.of((buffer, packet) -> {}, buffer -> new BlowDonePacket());
 
+    private static final StreamCodec<RegistryFriendlyByteBuf, NightPacket> NIGHT_CODEC =
+            StreamCodec.of(
+                    (buffer, packet) -> buffer.writeVarInt(packet.level()),
+                    buffer -> new NightPacket(buffer.readVarInt()));
+
     public static void register() {
         CHANNEL.play().flow(PacketFlow.SERVERBOUND)
                 .addMain(UseInputPacket.class, USE_INPUT_CODEC, (packet, context) -> {
@@ -170,6 +176,8 @@ public final class ManikNetwork {
                                 packet.jumpBlockedTicks(), packet.active(), packet.canSprint()))
                 .addMain(ExitSyncPacket.class, EXIT_SYNC_CODEC,
                         (packet, context) -> ExitHud.update(packet.phase(), packet.ticksLeft()))
+                .addMain(NightPacket.class, NIGHT_CODEC,
+                        (packet, context) -> NightClient.setLevel(packet.level()))
                 .addMain(ShakePacket.class, SHAKE_CODEC,
                         (packet, context) -> ShakeClient.start(packet.ticks()))
                 .addMain(PowerSyncPacket.class, POWER_SYNC_CODEC,
@@ -199,6 +207,10 @@ public final class ManikNetwork {
 
     public static void sendExit(ServerPlayer player, int phase, int ticksLeft) {
         CHANNEL.send(new ExitSyncPacket(phase, ticksLeft), PacketDistributor.PLAYER.with(player));
+    }
+
+    public static void sendNight(ServerPlayer player, int level) {
+        CHANNEL.send(new NightPacket(level), PacketDistributor.PLAYER.with(player));
     }
 
     public static void sendShake(ServerPlayer player, int ticks) {
