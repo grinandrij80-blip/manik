@@ -80,6 +80,7 @@ public final class ManikMod {
             HayHud.register();
             GeneratorHud.register();
             HandTrapClient.register();
+            TmpProbe.register();
         }
         RegisterCommandsEvent.BUS.addListener(GameCommands::onRegisterCommands);
         net.minecraftforge.event.server.ServerStartingEvent.BUS.addListener(event -> {

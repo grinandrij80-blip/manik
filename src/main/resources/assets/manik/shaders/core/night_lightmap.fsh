@@ -64,13 +64,11 @@ void main() {
     color = clamp(color, 0.0, 1.0);
 
     vec3 notGamma = notGamma(color);
-    // MANIK: BrightnessFactor carries the gamma slider (0..1) plus 2 * (night darkness * 1000)
-    float steps = floor(lightmapInfo.BrightnessFactor / 2.0);
-    float night = steps / 1000.0;
-    color = mix(color, notGamma, lightmapInfo.BrightnessFactor - 2.0 * steps);
+    color = mix(color, notGamma, lightmapInfo.BrightnessFactor);
     color = mix(color, vec3(0.75), 0.04);
 
     // MANIK /night: darken everything the torches and lamps do not reach
+    float night = MANIK_NIGHT;
     if (night > 0.0) {
         // block light keeps its full range, only the outer fringe fades into the dark
         float lit = smoothstep(0.0, 0.3, floor(texCoord.x * 16) / 15);

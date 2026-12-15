@@ -1,0 +1,52 @@
+name: tmp inspect
+on:
+  push:
+    branches: [ "tmp-inspect" ]
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [old, new]
+    env:
+      TC: -Porg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64,JAVA_HOME_21_X64
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.variant == 'old'
+        run: |
+          git fetch -q --depth=1 origin 651e2bb930a7a104bad8f858ac4c7e26a3e32cc7
+          M=src/main/java/com/grinandrij80blip/manik
+          rm -rf src/main/resources/assets/manik/shaders
+          git checkout FETCH_HEAD -- $M/NightClient.java $M/mixin/LightTextureMixin.java src/main/resources/assets/minecraft
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "8\n21" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.5.0' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 >/dev/null && pip install -q pillow
+      - name: make world
+        run: |
+          mkdir -p run && echo eula=true > run/eula.txt
+          printf 'level-name=probe\nlevel-type=minecraft\\:flat\nonline-mode=false\nspawn-protection=0\n' > run/server.properties
+          P=run/resourcepacks/other; mkdir -p $P/assets/minecraft/shaders/core
+          curl -sS https://raw.githubusercontent.com/misode/mcmeta/1.21.11-assets/assets/minecraft/shaders/core/lightmap.fsh > $P/assets/minecraft/shaders/core/lightmap.fsh
+          echo '{"pack":{"description":"other","pack_format":75,"min_format":75,"max_format":75}}' > $P/pack.mcmeta
+          printf 'resourcePacks:["vanilla","mod_resources","file/other"]\nincompatibleResourcePacks:["file/other"]\nonboardAccessibility:false\ngamma:0.5\nrenderDistance:6\n' > run/options.txt
+          (sleep 150; echo stop) | timeout 220 gradle runServer --no-daemon $TC 2>&1 | tail -15 || true
+          mkdir -p run/saves && cp -r run/probe run/saves/probe && rm -f run/saves/probe/session.lock && ls run/saves/probe
+      - name: run client
+        run: timeout 400 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon $TC 2>&1 | grep -E 'PROBE|ERROR|Exception|BUILD|lightmap|shader' | head -60 || true
+      - name: pictures
+        run: |
+          python3 - <<'PY'
+          import glob, base64, io
+          from PIL import Image
+          for f in sorted(glob.glob('run/screenshots/*.png')):
+              im = Image.open(f).convert('RGB')
+              b = io.BytesIO(); im.resize((427, 240)).save(b, 'JPEG', quality=70)
+              w, h = im.size
+              mean = lambda box: sum(im.crop(box).convert('L').getdata()) // ((box[2]-box[0])*(box[3]-box[1]))
+              print('MEAN', f, 'sky', mean((0, 0, w, h//4)), 'ground', mean((0, h*3//4, w, h)), 'all', mean((0,0,w,h)))
+              print('IMG', f.split('/')[-1], base64.b64encode(b.getvalue()).decode())
+          PY
