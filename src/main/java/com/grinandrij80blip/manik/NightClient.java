@@ -1,6 +1,12 @@
 package com.grinandrij80blip.manik;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.platform.DepthTestFunction;
+import com.mojang.blaze3d.shaders.UniformType;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.attribute.EnvironmentAttribute;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.Level;
@@ -23,12 +29,30 @@ public final class NightClient {
         return night * level / NightSettings.MAX_LEVEL;
     }
 
+    private static final int STEPS = 50;
+    private static final RenderPipeline[] PIPELINES = new RenderPipeline[STEPS + 1];
+
     /**
-     * Replaces the brightness (gamma) value of the lightmap. The player's gamma (0..1) stays in it and the
-     * darkness strength is added as whole steps of 2, so assets/minecraft/shaders/core/lightmap.fsh gets both.
+     * The pipeline that draws the lightmap. At night on level 1-5 it is our own one with our own shader file,
+     * otherwise the game's. The values the game passes to its shader are never changed, so if anything here
+     * does not work the night just stays vanilla.
      */
-    public static float brightness(float gamma) {
-        return gamma + 2.0F * Math.round(strength() * 1000.0F);
+    public static RenderPipeline lightmap(RenderPipeline vanilla) {
+        int step = Math.round(strength() * STEPS);
+        if (step <= 0) return vanilla;
+        if (PIPELINES[step] == null) {
+            PIPELINES[step] = RenderPipeline.builder()
+                    .withLocation(Identifier.fromNamespaceAndPath(ManikMod.MOD_ID, "pipeline/night_lightmap_" + step))
+                    .withVertexShader("core/screenquad")
+                    .withFragmentShader(Identifier.fromNamespaceAndPath(ManikMod.MOD_ID, "core/night_lightmap"))
+                    .withShaderDefine("MANIK_NIGHT", step / (float) STEPS)
+                    .withUniform("LightmapInfo", UniformType.UNIFORM_BUFFER)
+                    .withVertexFormat(DefaultVertexFormat.EMPTY, VertexFormat.Mode.TRIANGLES)
+                    .withDepthWrite(false)
+                    .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+                    .build();
+        }
+        return PIPELINES[step];
     }
 
     /** Darkens the sky, horizon fog, clouds and a little the stars as the camera reads them. */
