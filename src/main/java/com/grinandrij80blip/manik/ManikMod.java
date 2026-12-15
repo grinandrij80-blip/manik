@@ -88,6 +88,7 @@ public final class ManikMod {
             BlockLock.load(event.getServer());
             Items3D.load(event.getServer());
             NightSettings.load(event.getServer());
+            FrameGuard.load(event.getServer());
         });
         BlockEvent.EntityPlaceEvent.BUS.addListener(SpawnPointManager::onBlockPlace);
         BlockEvent.EntityPlaceEvent.BUS.addListener(
@@ -107,6 +108,13 @@ public final class ManikMod {
         PlayerInteractEvent.RightClickBlock.BUS.addListener(GeneratorManager::onRightClickBlock);
         PlayerInteractEvent.RightClickBlock.BUS.addListener(TrapManager::onRightClickBlock);
         AttackEntityEvent.BUS.addListener(GloveManager::onAttackEntity);
+        AttackEntityEvent.BUS.addListener(
+                (java.util.function.Predicate<AttackEntityEvent>) FrameGuard::onAttack);
+        PlayerInteractEvent.EntityInteract.BUS.addListener(
+                (java.util.function.Predicate<PlayerInteractEvent.EntityInteract>) FrameGuard::onInteract);
+        PlayerInteractEvent.EntityInteractSpecific.BUS.addListener(
+                (java.util.function.Predicate<PlayerInteractEvent.EntityInteractSpecific>) FrameGuard::onInteractSpecific);
+        TickEvent.ServerTickEvent.Post.BUS.addListener(FrameGuard::onServerTick);
         PlayerInteractEvent.RightClickBlock.BUS.addListener(ExtraManiacs::onRightClickBlock);
         BlockEvent.BreakEvent.BUS.addListener(
                 (java.util.function.Predicate<BlockEvent.BreakEvent>) ExtraManiacs::onBlockBreak);
