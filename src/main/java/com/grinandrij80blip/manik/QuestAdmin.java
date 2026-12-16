@@ -48,6 +48,7 @@ public final class QuestAdmin {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     admin = player.getUUID();
                     save(ctx.getSource().getServer());
+                    ctx.getSource().getServer().getCommands().sendCommands(player);
                     ctx.getSource().sendSuccess(() -> Component.literal(
                             "Тепер ти адміністратор квестів. Команда: /quest"), false);
                     return 1;
@@ -55,6 +56,9 @@ public final class QuestAdmin {
                 .then(Commands.literal("clear").executes(ctx -> {
                     admin = null;
                     save(ctx.getSource().getServer());
+                    for (ServerPlayer p : ctx.getSource().getServer().getPlayerList().getPlayers()) {
+                        ctx.getSource().getServer().getCommands().sendCommands(p);
+                    }
                     ctx.getSource().sendSuccess(() -> Component.literal("Адміністратора квестів знято."), false);
                     return 1;
                 }));
