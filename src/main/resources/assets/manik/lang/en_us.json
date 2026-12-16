@@ -45,5 +45,7 @@
   "item.manik.honey_bottle": "Honey Bottle",
   "item.manik.hay": "Hay Bundle",
   "item.manik.flashlight": "Flashlight",
-  "item.manik.headlamp": "Headlamp"
+  "item.manik.headlamp": "Headlamp",
+  "key.manik.quests": "Quest menu",
+  "item.manik.quest_cross": "Quest cross"
 }

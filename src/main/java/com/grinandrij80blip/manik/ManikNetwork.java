@@ -16,6 +16,10 @@ public final class ManikNetwork {
     private record ExitSyncPacket(int phase, int ticksLeft) {}
     private record ShakePacket(int ticks) {}
     private record NightPacket(int level) {}
+    private record QuestSyncPacket(java.util.List<QuestView> quests) {}
+    private record QuestToastPacket(int kind, String title) {}
+    private record QuestOpenRequestPacket() {}
+    private record QuestOpenPacket() {}
     private record CarryPacket(boolean carrying) {}
     private record CarrierPacket(int entityId) {}
     private record JumpscarePacket(int kind) {}
@@ -37,7 +41,7 @@ public final class ManikNetwork {
     private record PowerSyncPacket(int cooldown1, int active1, int cooldown2, int active2, boolean enabled, int type) {}
 
     private static final SimpleChannel CHANNEL =
-            ChannelBuilder.named("manik:main").networkProtocolVersion(16).simpleChannel();
+            ChannelBuilder.named("manik:main").networkProtocolVersion(17).simpleChannel();
 
     private static final StreamCodec<RegistryFriendlyByteBuf, UseInputPacket> USE_INPUT_CODEC =
             StreamCodec.of(
@@ -146,11 +150,28 @@ public final class ManikNetwork {
                     (buffer, packet) -> buffer.writeVarInt(packet.level()),
                     buffer -> new NightPacket(buffer.readVarInt()));
 
+    private static final StreamCodec<RegistryFriendlyByteBuf, QuestSyncPacket> QUEST_SYNC_CODEC =
+            StreamCodec.of(
+                    (buffer, packet) -> QuestView.writeAll(buffer, packet.quests()),
+                    buffer -> new QuestSyncPacket(QuestView.readAll(buffer)));
+    private static final StreamCodec<RegistryFriendlyByteBuf, QuestToastPacket> QUEST_TOAST_CODEC =
+            StreamCodec.of(
+                    (buffer, packet) -> { buffer.writeVarInt(packet.kind()); buffer.writeUtf(packet.title(), 256); },
+                    buffer -> new QuestToastPacket(buffer.readVarInt(), buffer.readUtf(256)));
+    private static final StreamCodec<RegistryFriendlyByteBuf, QuestOpenRequestPacket> QUEST_REQ_CODEC =
+            StreamCodec.of((buffer, packet) -> {}, buffer -> new QuestOpenRequestPacket());
+    private static final StreamCodec<RegistryFriendlyByteBuf, QuestOpenPacket> QUEST_OPEN_CODEC =
+            StreamCodec.of((buffer, packet) -> {}, buffer -> new QuestOpenPacket());
+
     public static void register() {
         CHANNEL.play().flow(PacketFlow.SERVERBOUND)
                 .addMain(UseInputPacket.class, USE_INPUT_CODEC, (packet, context) -> {
                     ServerPlayer sender = context.getSender();
                     if (sender != null) GeneratorManager.setUseInputHeld(sender, packet.held());
+                })
+                .addMain(QuestOpenRequestPacket.class, QUEST_REQ_CODEC, (packet, context) -> {
+                    ServerPlayer sender = context.getSender();
+                    if (sender != null) QuestManager.onOpenRequest(sender);
                 })
                 .addMain(BlowDonePacket.class, BLOW_DONE_CODEC, (packet, context) -> {
                     ServerPlayer sender = context.getSender();
@@ -176,6 +197,12 @@ public final class ManikNetwork {
                                 packet.jumpBlockedTicks(), packet.active(), packet.canSprint()))
                 .addMain(ExitSyncPacket.class, EXIT_SYNC_CODEC,
                         (packet, context) -> ExitHud.update(packet.phase(), packet.ticksLeft()))
+                .addMain(QuestSyncPacket.class, QUEST_SYNC_CODEC,
+                        (packet, context) -> QuestClient.setQuests(packet.quests()))
+                .addMain(QuestToastPacket.class, QUEST_TOAST_CODEC,
+                        (packet, context) -> QuestClient.toast(packet.kind(), packet.title()))
+                .addMain(QuestOpenPacket.class, QUEST_OPEN_CODEC,
+                        (packet, context) -> QuestClient.open())
                 .addMain(NightPacket.class, NIGHT_CODEC,
                         (packet, context) -> NightClient.setLevel(packet.level()))
                 .addMain(ShakePacket.class, SHAKE_CODEC,
@@ -207,6 +234,22 @@ public final class ManikNetwork {
 
     public static void sendExit(ServerPlayer player, int phase, int ticksLeft) {
         CHANNEL.send(new ExitSyncPacket(phase, ticksLeft), PacketDistributor.PLAYER.with(player));
+    }
+
+    public static void sendQuestSync(ServerPlayer player, java.util.List<QuestView> quests) {
+        CHANNEL.send(new QuestSyncPacket(quests), PacketDistributor.PLAYER.with(player));
+    }
+
+    public static void sendQuestToast(ServerPlayer player, int kind, String title) {
+        CHANNEL.send(new QuestToastPacket(kind, title), PacketDistributor.PLAYER.with(player));
+    }
+
+    public static void sendQuestOpen(ServerPlayer player) {
+        CHANNEL.send(new QuestOpenPacket(), PacketDistributor.PLAYER.with(player));
+    }
+
+    public static void sendQuestOpenRequest() {
+        CHANNEL.send(new QuestOpenRequestPacket(), PacketDistributor.SERVER.noArg());
     }
 
     public static void sendNight(ServerPlayer player, int level) {

@@ -65,6 +65,9 @@ public final class ManikItems {
     public static final RegistryObject<Item> HONEY_BOTTLE = ITEMS.register("honey_bottle",
             () -> new ExtraItems.Honey(new Item.Properties().setId(ITEMS.key("honey_bottle")).stacksTo(16)));
 
+    public static final RegistryObject<Item> QUEST_CROSS = ITEMS.register("quest_cross",
+            () -> new Item(new Item.Properties().setId(ITEMS.key("quest_cross")).stacksTo(1)));
+
     public static final RegistryObject<Item> FLASHLIGHT = ITEMS.register("flashlight",
             () -> new FlashlightItem(new Item.Properties()
                     .setId(ITEMS.key("flashlight"))

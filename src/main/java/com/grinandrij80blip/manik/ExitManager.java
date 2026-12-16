@@ -77,6 +77,7 @@ public final class ExitManager {
         if (!GameConfig.isRunning() || level == null) return "Гра не запущена.";
         if (doorsOpen) return "Спеціальні двері 2 уже відчинено.";
         doorsOpen = true;
+        QuestManager.event("lever", player);
         player.level().getServer().getPlayerList().broadcastSystemMessage(Component.literal(
                 "MANIK: важіль увімкнено! Спеціальні двері 2 відчинено. Знайдіть ящик сигнальних ракет і віднесіть його в зону виходу."),
                 false);
@@ -94,6 +95,7 @@ public final class ExitManager {
         if (nearest == null) return "Запускати ракети треба в зоні виходу.";
 
         launched = true;
+        QuestManager.event("rockets", player);
         flareSite = new Vec3(nearest.getX() + 0.5, nearest.getY(), nearest.getZ() + 0.5);
         phase = PHASE_COUNTDOWN;
         ticksLeft = COUNTDOWN_TICKS;
@@ -181,6 +183,7 @@ public final class ExitManager {
             if (player == null || ESCAPED.contains(id) || DEAD.contains(id)) continue;
             if (!player.isAlive() || player.isDeadOrDying()) continue;
             if (zoneAt(player) != null) {
+                QuestManager.event("escape", player);
                 ESCAPED.add(id);
                 player.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
                 player.sendSystemMessage(Component.literal("Ти втік на вертольоті! Перемога!"));

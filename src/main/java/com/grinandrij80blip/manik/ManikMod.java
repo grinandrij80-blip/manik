@@ -78,6 +78,7 @@ public final class ManikMod {
             CinematicHud.register();
             WheelHud.register();
             HayHud.register();
+            QuestClient.register();
             GeneratorHud.register();
             HandTrapClient.register();
         }
@@ -88,7 +89,8 @@ public final class ManikMod {
             BlockLock.load(event.getServer());
             Items3D.load(event.getServer());
             NightSettings.load(event.getServer());
-            FrameGuard.load(event.getServer());
+            QuestAdmin.load(event.getServer());
+            QuestManager.load(event.getServer());
         });
         BlockEvent.EntityPlaceEvent.BUS.addListener(SpawnPointManager::onBlockPlace);
         BlockEvent.EntityPlaceEvent.BUS.addListener(
@@ -114,7 +116,11 @@ public final class ManikMod {
                 (java.util.function.Predicate<PlayerInteractEvent.EntityInteract>) FrameGuard::onInteract);
         PlayerInteractEvent.EntityInteractSpecific.BUS.addListener(
                 (java.util.function.Predicate<PlayerInteractEvent.EntityInteractSpecific>) FrameGuard::onInteractSpecific);
-        TickEvent.ServerTickEvent.Post.BUS.addListener(FrameGuard::onServerTick);
+        TickEvent.ServerTickEvent.Post.BUS.addListener(QuestManager::onServerTick);
+        PlayerInteractEvent.RightClickBlock.BUS.addListener(QuestManager::onRightClickBlock);
+        PlayerEvent.PlayerLoggedInEvent.BUS.addListener(event -> {
+            if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) QuestManager.sync(sp);
+        });
         PlayerInteractEvent.RightClickBlock.BUS.addListener(ExtraManiacs::onRightClickBlock);
         BlockEvent.BreakEvent.BUS.addListener(
                 (java.util.function.Predicate<BlockEvent.BreakEvent>) ExtraManiacs::onBlockBreak);

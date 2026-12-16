@@ -131,6 +131,7 @@ public final class GloveManager {
 
             int stunTicks = crowbar ? CROWBAR_STUN_TICKS : STUN_GUN_STUN_TICKS;
             StaminaManager.stunKiller(target, stunTicks);
+            QuestManager.event("stun", attacker);
             Sfx.maniacHurt(target);
             if (stunGun) {
                 Sfx.at(target, net.minecraft.sounds.SoundEvents.LIGHTNING_BOLT_IMPACT, 0.6F, 1.8F);

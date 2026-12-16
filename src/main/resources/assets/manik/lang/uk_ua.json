@@ -45,5 +45,7 @@
   "item.manik.honey_bottle": "Пляшка меду",
   "item.manik.hay": "Жмут сіна",
   "item.manik.flashlight": "Ліхтарик",
-  "item.manik.headlamp": "Налобний ліхтарик"
+  "item.manik.headlamp": "Налобний ліхтарик",
+  "key.manik.quests": "Меню квестів",
+  "item.manik.quest_cross": "Хрест квесту"
 }

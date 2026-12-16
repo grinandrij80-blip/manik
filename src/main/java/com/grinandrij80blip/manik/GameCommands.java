@@ -58,7 +58,8 @@ public final class GameCommands {
         dispatcher.register(Items3D.command());
         dispatcher.register(SoundsCommand.command());
         dispatcher.register(NightSettings.command());
-        dispatcher.register(FrameGuard.command());
+        dispatcher.register(QuestAdmin.command());
+        dispatcher.register(QuestManager.command());
         dispatcher.register(Commands.literal("game")
                 .requires(MainControl::canUse)
                 .then(Commands.literal("main")
@@ -436,6 +437,7 @@ public final class GameCommands {
         CinematicManager.clearEnd(server);
         GloveManager.resetRound();
         ExitManager.reset(server);
+        QuestManager.endRound(server);
         TripwireManager.clearAll(server);
         ShockManager.clearAll();
         ServerLevel cleanupLevel = activeLevel;

@@ -139,6 +139,7 @@ public final class GeneratorManager {
                             Sfx.at(level, targetedPos.getX() + 0.5, targetedPos.getY() + 0.5, targetedPos.getZ() + 0.5,
                                     ManikSounds.GENERATOR_DONE.get(), 1.0F, 1.0F);
                         }
+                        if (generator.strength >= 100.0) QuestManager.event("generator", player);
                         if (generator.strength >= 100.0) {
                             int doneCount = Math.min(GameConfig.generators(), GameCommands.countReadyGenerators(level));
                             int value = doneCount * 1000 + GameConfig.generators();
