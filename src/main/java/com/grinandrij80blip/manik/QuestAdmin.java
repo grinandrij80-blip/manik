@@ -43,7 +43,7 @@ public final class QuestAdmin {
 
     public static LiteralArgumentBuilder<CommandSourceStack> command() {
         return Commands.literal("admin")
-                .requires(src -> !(src.getEntity() instanceof ServerPlayer) || src.hasPermission(2))
+                .requires(src -> !(src.getEntity() instanceof ServerPlayer) || Commands.hasPermission(Commands.LEVEL_GAMEMASTERS).test(src))
                 .executes(ctx -> {
                     ServerPlayer player = ctx.getSource().getPlayerOrException();
                     admin = player.getUUID();
