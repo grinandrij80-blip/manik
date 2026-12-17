@@ -823,10 +823,11 @@ public final class QuestManager {
         return new ArrayList<>(marks);
     }
 
-    /** /givemark <item> <mark> [count]: gives yourself an item that already carries the mark. */
+    /** /givemark <targets> <item> <mark> [count]: gives marked items to @a, @p, @s, @e, names... (@w inside quest rewards). */
     public static LiteralArgumentBuilder<CommandSourceStack> giveMarkCommand() {
         return Commands.literal("givemark")
                 .requires(QuestAdmin::canUse)
+                .then(Commands.argument("targets", net.minecraft.commands.arguments.EntityArgument.entities())
                 .then(Commands.argument("args", StringArgumentType.greedyString()).suggests((c, b) -> {
                     String rem = b.getRemaining();
                     int sp = rem.lastIndexOf(' ');
@@ -837,10 +838,9 @@ public final class QuestManager {
                     for (String o : opts) if (o.toLowerCase(Locale.ROOT).startsWith(cur)) nb.suggest(o);
                     return nb.buildFuture();
                 }).executes(ctx -> {
-                    ServerPlayer p = ctx.getSource().getPlayerOrException();
                     String[] a = StringArgumentType.getString(ctx, "args").trim().split("\\s+");
                     if (a.length < 2) {
-                        ctx.getSource().sendFailure(Component.literal("Формат: /givemark <предмет> <мітка> [кількість]"));
+                        ctx.getSource().sendFailure(Component.literal("Формат: /givemark <цілі> <предмет> <мітка> [кількість]"));
                         return 0;
                     }
                     String itemId = a[0].contains(":") ? a[0] : "minecraft:" + a[0];
@@ -856,15 +856,26 @@ public final class QuestManager {
                         ctx.getSource().sendFailure(Component.literal("Кількість має бути числом."));
                         return 0;
                     }
-                    ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(id), 1);
-                    count = Math.max(1, Math.min(count, stack.getMaxStackSize()));
-                    stack.setCount(count);
                     String mark = a[1].startsWith("#") ? a[1].substring(1) : a[1];
-                    CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(MARK_KEY, mark));
-                    if (!p.getInventory().add(stack)) p.drop(stack, false);
-                    ok(ctx.getSource(), "Видано " + count + " x " + itemId + " з міткою «" + mark + "».");
-                    return 1;
-                }));
+                    int given = 0;
+                    int stackCount = 1;
+                    for (Entity e : net.minecraft.commands.arguments.EntityArgument.getEntities(ctx, "targets")) {
+                        if (!(e instanceof ServerPlayer p)) continue;
+                        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(id), 1);
+                        stackCount = Math.max(1, Math.min(count, stack.getMaxStackSize()));
+                        stack.setCount(stackCount);
+                        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(MARK_KEY, mark));
+                        if (!p.getInventory().add(stack)) p.drop(stack, false);
+                        given++;
+                    }
+                    if (given == 0) {
+                        ctx.getSource().sendFailure(Component.literal("Немає гравців серед цілей."));
+                        return 0;
+                    }
+                    final int shown = stackCount, who = given;
+                    ok(ctx.getSource(), "Видано " + shown + " x " + itemId + " з міткою «" + mark + "» гравцям: " + who);
+                    return who;
+                })));
     }
 
     private QuestManager() {}
