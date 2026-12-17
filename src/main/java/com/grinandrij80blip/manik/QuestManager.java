@@ -334,16 +334,6 @@ public final class QuestManager {
                     changed = true;
                     if (st.progress >= st.count) finishStep(q, sv.get(0));
                 }
-                case "deliver" -> {
-                    if (a.length < 6) return "Формат: deliver <предмет або #мітка> <x> <y> <z> <радіус> [кількість]";
-                    String item = a[1].contains(":") || a[1].startsWith("#") ? a[1] : "minecraft:" + a[1];
-                    if (!item.startsWith("#") && !BuiltInRegistries.ITEM.containsKey(Identifier.tryParse(item))) {
-                        return "Невідомий предмет: " + item;
-                    }
-                    Double.parseDouble(a[2]); Double.parseDouble(a[3]); Double.parseDouble(a[4]);
-                    s.target = item + " " + a[2] + " " + a[3] + " " + a[4] + " " + Double.parseDouble(a[5]);
-                    s.count = a.length > 6 ? Integer.parseInt(a[6]) : 1;
-                }
                 case "reach" -> {
                     String[] a = st.target.split(" ");
                     try {
@@ -717,6 +707,16 @@ public final class QuestManager {
                     s.target = a[1].contains(":") ? a[1] : "minecraft:" + a[1];
                     if (!BuiltInRegistries.BLOCK.containsKey(Identifier.tryParse(s.target))) return "Невідомий блок: " + s.target;
                     s.count = a.length > 2 ? Integer.parseInt(a[2]) : 1;
+                }
+                case "deliver" -> {
+                    if (a.length < 6) return "Формат: deliver <предмет або #мітка> <x> <y> <z> <радіус> [кількість]";
+                    String item = a[1].contains(":") || a[1].startsWith("#") ? a[1] : "minecraft:" + a[1];
+                    if (!item.startsWith("#") && !BuiltInRegistries.ITEM.containsKey(Identifier.tryParse(item))) {
+                        return "Невідомий предмет: " + item;
+                    }
+                    Double.parseDouble(a[2]); Double.parseDouble(a[3]); Double.parseDouble(a[4]);
+                    s.target = item + " " + a[2] + " " + a[3] + " " + a[4] + " " + Double.parseDouble(a[5]);
+                    s.count = a.length > 6 ? Integer.parseInt(a[6]) : 1;
                 }
                 case "reach" -> {
                     if (a.length < 4) return "Формат: reach <x> <y> <z> [радіус]";
