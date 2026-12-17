@@ -542,7 +542,7 @@ public final class QuestManager {
         return Commands.literal("quest")
                 .requires(QuestAdmin::canUse)
                 .executes(ctx -> {
-                    ok(ctx.getSource(), "/quest add|desc|step|unstep|reward|rewardtext|remove|done|reset|list|mark|unmark. "
+                    ok(ctx.getSource(), "/quest add|desc|step|unstep|reward|rewardtext|remove|done|reset|list|mark|unmark|give. "
                             + "Типи кроків: " + String.join(", ", TYPES));
                     return 1;
                 })
@@ -713,6 +713,42 @@ public final class QuestManager {
                     ok(ctx.getSource(), "Предмети в руці тепер мають мітку «" + name + "». У квесті: #" + name);
                     return 1;
                 })))
+                .then(Commands.literal("give").then(Commands.argument("mark", StringArgumentType.word())
+                        .then(Commands.argument("args", StringArgumentType.greedyString()).suggests((c, b) -> {
+                            String rem = b.getRemaining();
+                            int sp = rem.lastIndexOf(' ');
+                            com.mojang.brigadier.suggestion.SuggestionsBuilder nb = b.createOffset(b.getStart() + sp + 1);
+                            String cur = rem.substring(sp + 1).toLowerCase(Locale.ROOT);
+                            boolean first = sp < 0;
+                            for (String o : first ? itemNames() : List.of("1", "5", "16", "64")) {
+                                if (o.toLowerCase(Locale.ROOT).startsWith(cur)) nb.suggest(o);
+                            }
+                            return nb.buildFuture();
+                        }).executes(ctx -> {
+                            ServerPlayer p = ctx.getSource().getPlayerOrException();
+                            String[] a = StringArgumentType.getString(ctx, "args").trim().split("\\s+");
+                            String itemId = a[0].contains(":") ? a[0] : "minecraft:" + a[0];
+                            Identifier id = Identifier.tryParse(itemId);
+                            if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
+                                ctx.getSource().sendFailure(Component.literal("Невідомий предмет: " + itemId));
+                                return 0;
+                            }
+                            int count = 1;
+                            try {
+                                if (a.length > 1) count = Integer.parseInt(a[1]);
+                            } catch (NumberFormatException e) {
+                                ctx.getSource().sendFailure(Component.literal("Кількість має бути числом."));
+                                return 0;
+                            }
+                            ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(id), 1);
+                            count = Math.max(1, Math.min(count, stack.getMaxStackSize()));
+                            stack.setCount(count);
+                            String mark = StringArgumentType.getString(ctx, "mark");
+                            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(MARK_KEY, mark));
+                            if (!p.getInventory().add(stack)) p.drop(stack, false);
+                            ok(ctx.getSource(), "Видано " + count + " x " + itemId + " з міткою «" + mark + "».");
+                            return 1;
+                        }))))
                 .then(Commands.literal("unmark").executes(ctx -> {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                     ItemStack stack = p.getMainHandItem();
