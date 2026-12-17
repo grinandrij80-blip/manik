@@ -58,6 +58,8 @@ public final class QuestManager {
         String type = "";
         String target = "";
         String text = "";
+        String prize = "";
+        String prizeText = "";
         int count = 1;
         transient int progress;
         transient final Set<String> seen = new HashSet<>();
@@ -159,7 +161,24 @@ public final class QuestManager {
         return any;
     }
 
+    private static void runReward(String command, ServerPlayer player, String questId) {
+        if (command == null || command.isBlank() || server == null) return;
+        String name = player != null ? player.getName().getString() : "";
+        String cmd = command.replace("@w", name);
+        try {
+            CommandSourceStack src = server.createCommandSourceStack().withSuppressedOutput();
+            if (player != null && player.level() instanceof ServerLevel lvl) {
+                src = src.withLevel(lvl).withPosition(player.position());
+            }
+            server.getCommands().performPrefixedCommand(src, cmd);
+        } catch (Exception e) {
+            server.getPlayerList().broadcastSystemMessage(
+                    Component.literal("MANIK: помилка в команді нагороди квесту " + questId), false);
+        }
+    }
+
     private static void finishStep(Quest q, ServerPlayer player) {
+        runReward(q.steps.get(q.cur).prize, player, q.id);
         q.cur++;
         if (q.cur >= q.steps.size()) complete(q, player);
     }
@@ -170,20 +189,7 @@ public final class QuestManager {
         if (server == null) return;
         server.getPlayerList().broadcastSystemMessage(Component.literal("MANIK: квест пройдено: " + q.title), false);
         for (ServerPlayer p : survivors()) ManikNetwork.sendQuestToast(p, 1, q.title);
-        if (!q.reward.isBlank()) {
-            String name = player != null ? player.getName().getString() : "";
-            String cmd = q.reward.replace("@w", name);
-            try {
-                CommandSourceStack src = server.createCommandSourceStack().withSuppressedOutput();
-                if (player != null && player.level() instanceof ServerLevel lvl) {
-                    src = src.withLevel(lvl).withPosition(player.position());
-                }
-                server.getCommands().performPrefixedCommand(src, cmd);
-            } catch (Exception e) {
-                server.getPlayerList().broadcastSystemMessage(
-                        Component.literal("MANIK: помилка в команді нагороди квесту " + q.id), false);
-            }
-        }
+        runReward(q.reward, player, q.id);
     }
 
     // ---------------------------------------------------------------- clicks
@@ -311,21 +317,24 @@ public final class QuestManager {
                     try {
                         double x = Double.parseDouble(a[1]), y = Double.parseDouble(a[2]), z = Double.parseDouble(a[3]);
                         double r = Double.parseDouble(a[4]);
-                        int total = 0, bestCount = -1;
-                        ServerPlayer best = sv.get(0);
                         for (ServerPlayer p : sv) {
+                            if (st.progress >= st.count) break;
                             if (p.distanceToSqr(x, y, z) > r * r) continue;
-                            int mine = 0;
-                            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                            int given = 0;
+                            for (int i = 0; i < p.getInventory().getContainerSize() && st.progress + given < st.count; i++) {
                                 ItemStack stack = p.getInventory().getItem(i);
-                                if (itemMatches(a[0], stack)) mine += stack.getCount();
+                                if (!itemMatches(a[0], stack)) continue;
+                                int take = Math.min(stack.getCount(), st.count - st.progress - given);
+                                stack.shrink(take);
+                                given += take;
                             }
-                            total += mine;
-                            if (mine > bestCount) { bestCount = mine; best = p; }
+                            if (given > 0) {
+                                st.progress += given;
+                                changed = true;
+                                p.displayClientMessage(Component.literal("Здано предметів: " + given), true);
+                                if (st.progress >= st.count) finishStep(q, p);
+                            }
                         }
-                        int value = Math.min(total, st.count);
-                        if (value != st.progress) { st.progress = value; changed = true; }
-                        if (total >= st.count) finishStep(q, best);
                     } catch (Exception ignored) {
                     }
                 }
@@ -391,6 +400,7 @@ public final class QuestManager {
             }
             default -> s.type;
         };
+        if (s.prizeText != null && !s.prizeText.isEmpty()) base = base + " — приз: " + s.prizeText.replace("%", "%%");
         return s.count > 1 ? base + " (%d/%d)" : base;
     }
 
@@ -592,6 +602,38 @@ public final class QuestManager {
                                     q.steps.get(n - 1).text = t.equals("-") ? "" : t;
                                     save(); syncAll();
                                     ok(ctx.getSource(), t.equals("-") ? "Опис кроку скинуто." : "Опис кроку змінено.");
+                                    return 1;
+                                })))))
+                .then(Commands.literal("stepreward").then(Commands.argument("id", StringArgumentType.word()).suggests(ids())
+                        .then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+                                .then(Commands.argument("command", StringArgumentType.greedyString()).executes(ctx -> {
+                                    Quest q = find(ctx.getSource(), StringArgumentType.getString(ctx, "id"));
+                                    if (q == null) return 0;
+                                    int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n");
+                                    if (n > q.steps.size()) {
+                                        ctx.getSource().sendFailure(Component.literal("У квесті лише кроків: " + q.steps.size()));
+                                        return 0;
+                                    }
+                                    String c = StringArgumentType.getString(ctx, "command").trim();
+                                    q.steps.get(n - 1).prize = c.equals("-") ? "" : c;
+                                    save();
+                                    ok(ctx.getSource(), c.equals("-") ? "Приз кроку прибрано." : "Приз кроку збережено (@w = хто закрив крок).");
+                                    return 1;
+                                })))))
+                .then(Commands.literal("stepprize").then(Commands.argument("id", StringArgumentType.word()).suggests(ids())
+                        .then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+                                .then(Commands.argument("text", StringArgumentType.greedyString()).executes(ctx -> {
+                                    Quest q = find(ctx.getSource(), StringArgumentType.getString(ctx, "id"));
+                                    if (q == null) return 0;
+                                    int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n");
+                                    if (n > q.steps.size()) {
+                                        ctx.getSource().sendFailure(Component.literal("У квесті лише кроків: " + q.steps.size()));
+                                        return 0;
+                                    }
+                                    String t = StringArgumentType.getString(ctx, "text").trim();
+                                    q.steps.get(n - 1).prizeText = t.equals("-") ? "" : t;
+                                    save(); syncAll();
+                                    ok(ctx.getSource(), "Текст призу кроку змінено.");
                                     return 1;
                                 })))))
                 .then(Commands.literal("unstep").then(Commands.argument("id", StringArgumentType.word()).suggests(ids())
