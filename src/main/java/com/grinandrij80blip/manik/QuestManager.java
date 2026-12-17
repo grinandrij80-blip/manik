@@ -57,6 +57,7 @@ public final class QuestManager {
     public static final class Step {
         String type = "";
         String target = "";
+        String text = "";
         int count = 1;
         transient int progress;
         transient final Set<String> seen = new HashSet<>();
@@ -325,7 +326,8 @@ public final class QuestManager {
     // ---------------------------------------------------------------- sync
 
     private static String stepText(Step s) {
-        String base = switch (s.type) {
+        String custom = s.text == null ? "" : s.text;
+        String base = !custom.isEmpty() ? custom.replace("%", "%%") : switch (s.type) {
             case "click_frame" -> "ПКМ по рамках з предметом " + nice(s.target);
             case "click_block" -> "ПКМ по блоку " + nice(s.target);
             case "collect" -> "Зібрати " + nice(s.target);
@@ -435,7 +437,10 @@ public final class QuestManager {
                         .then(Commands.argument("args", StringArgumentType.greedyString()).executes(ctx -> {
                             Quest q = find(ctx.getSource(), StringArgumentType.getString(ctx, "id"));
                             if (q == null) return 0;
-                            String err = addStep(q, StringArgumentType.getString(ctx, "args").trim().split("\\s+"));
+                            String full = StringArgumentType.getString(ctx, "args");
+                            int bar = full.indexOf('|');
+                            String err = addStep(q, (bar >= 0 ? full.substring(0, bar) : full).trim().split("\\s+"));
+                            if (err == null && bar >= 0) q.steps.get(q.steps.size() - 1).text = full.substring(bar + 1).trim();
                             if (err != null) {
                                 ctx.getSource().sendFailure(Component.literal(err));
                                 return 0;
@@ -444,6 +449,22 @@ public final class QuestManager {
                             ok(ctx.getSource(), "Крок додано (усього кроків: " + q.steps.size() + ").");
                             return 1;
                         }))))
+                .then(Commands.literal("steptext").then(Commands.argument("id", StringArgumentType.word()).suggests(ids())
+                        .then(Commands.argument("n", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+                                .then(Commands.argument("text", StringArgumentType.greedyString()).executes(ctx -> {
+                                    Quest q = find(ctx.getSource(), StringArgumentType.getString(ctx, "id"));
+                                    if (q == null) return 0;
+                                    int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "n");
+                                    if (n > q.steps.size()) {
+                                        ctx.getSource().sendFailure(Component.literal("У квесті лише кроків: " + q.steps.size()));
+                                        return 0;
+                                    }
+                                    String t = StringArgumentType.getString(ctx, "text").trim();
+                                    q.steps.get(n - 1).text = t.equals("-") ? "" : t;
+                                    save(); syncAll();
+                                    ok(ctx.getSource(), t.equals("-") ? "Опис кроку скинуто." : "Опис кроку змінено.");
+                                    return 1;
+                                })))))
                 .then(Commands.literal("unstep").then(Commands.argument("id", StringArgumentType.word()).suggests(ids())
                         .executes(ctx -> {
                             Quest q = find(ctx.getSource(), StringArgumentType.getString(ctx, "id"));
