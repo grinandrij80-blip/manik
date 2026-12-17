@@ -25,7 +25,11 @@ public final class FrameGuard {
 
     /** Hitting a slimed frame does nothing. */
     public static boolean onAttack(AttackEntityEvent event) {
-        return slimed(event.getTarget());
+        if (slimed(event.getTarget())) return true;
+        if (event.getTarget() instanceof ItemFrame frame && event.getEntity() instanceof ServerPlayer player) {
+            QuestManager.onFrameTake(player, frame);
+        }
+        return false;
     }
 
     /** Rotating or filling a slimed frame is blocked; a slimeball smears a new one. */

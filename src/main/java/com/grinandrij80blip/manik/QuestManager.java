@@ -52,7 +52,7 @@ public final class QuestManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static final List<String> TYPES = List.of("click_frame", "click_block", "collect", "generator",
-            "lever", "rockets", "stun", "escape", "survive", "reach");
+            "lever", "rockets", "stun", "escape", "survive", "reach", "take_frame", "deliver");
 
     public static final class Step {
         String type = "";
@@ -211,6 +211,29 @@ public final class QuestManager {
         }
     }
 
+    /** A survivor hits a frame that is not slimed: its item pops out. Counts once per frame. */
+    public static void onFrameTake(ServerPlayer player, ItemFrame frame) {
+        if (!isActive(player)) return;
+        ItemStack stack = frame.getItem();
+        if (stack.isEmpty()) return;
+        String key = frame.getUUID().toString();
+        boolean counted = false;
+        for (Quest q : new ArrayList<>(QUESTS.values())) {
+            if (q.done || q.steps.isEmpty() || q.cur >= q.steps.size()) continue;
+            Step s = q.steps.get(q.cur);
+            if (!s.type.equals("take_frame") || !itemMatches(s.target, stack)) continue;
+            if (!s.seen.add(key)) continue;
+            s.progress++;
+            counted = true;
+            if (s.progress >= s.count) finishStep(q, player);
+        }
+        if (counted) {
+            frame.level().playSound(null, frame.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
+                    SoundSource.PLAYERS, 0.8F, 1.3F);
+            syncAll();
+        }
+    }
+
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !isActive(player)) return;
         if (!(player.level() instanceof ServerLevel level)) return;
@@ -283,10 +306,43 @@ public final class QuestManager {
                     if (value != st.progress) { st.progress = value; changed = true; }
                     if (total >= st.count) finishStep(q, best);
                 }
+                case "deliver" -> {
+                    String[] a = st.target.split(" ");
+                    try {
+                        double x = Double.parseDouble(a[1]), y = Double.parseDouble(a[2]), z = Double.parseDouble(a[3]);
+                        double r = Double.parseDouble(a[4]);
+                        int total = 0, bestCount = -1;
+                        ServerPlayer best = sv.get(0);
+                        for (ServerPlayer p : sv) {
+                            if (p.distanceToSqr(x, y, z) > r * r) continue;
+                            int mine = 0;
+                            for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
+                                ItemStack stack = p.getInventory().getItem(i);
+                                if (itemMatches(a[0], stack)) mine += stack.getCount();
+                            }
+                            total += mine;
+                            if (mine > bestCount) { bestCount = mine; best = p; }
+                        }
+                        int value = Math.min(total, st.count);
+                        if (value != st.progress) { st.progress = value; changed = true; }
+                        if (total >= st.count) finishStep(q, best);
+                    } catch (Exception ignored) {
+                    }
+                }
                 case "survive" -> {
                     st.progress++;
                     changed = true;
                     if (st.progress >= st.count) finishStep(q, sv.get(0));
+                }
+                case "deliver" -> {
+                    if (a.length < 6) return "Формат: deliver <предмет або #мітка> <x> <y> <z> <радіус> [кількість]";
+                    String item = a[1].contains(":") || a[1].startsWith("#") ? a[1] : "minecraft:" + a[1];
+                    if (!item.startsWith("#") && !BuiltInRegistries.ITEM.containsKey(Identifier.tryParse(item))) {
+                        return "Невідомий предмет: " + item;
+                    }
+                    Double.parseDouble(a[2]); Double.parseDouble(a[3]); Double.parseDouble(a[4]);
+                    s.target = item + " " + a[2] + " " + a[3] + " " + a[4] + " " + Double.parseDouble(a[5]);
+                    s.count = a.length > 6 ? Integer.parseInt(a[6]) : 1;
                 }
                 case "reach" -> {
                     String[] a = st.target.split(" ");
@@ -338,6 +394,11 @@ public final class QuestManager {
             case "escape" -> "Втекти на вертольоті";
             case "survive" -> "Вижити (секунд)";
             case "reach" -> "Дійти до точки " + s.target;
+            case "take_frame" -> "Взяти з рамок предмети " + nice(s.target);
+            case "deliver" -> {
+                String[] a = s.target.split(" ");
+                yield a.length < 5 ? s.target : "Принести " + nice(a[0]) + " у точку " + a[1] + " " + a[2] + " " + a[3] + " (радіус " + a[4] + ")";
+            }
             default -> s.type;
         };
         return s.count > 1 ? base + " (%d/%d)" : base;
@@ -389,6 +450,84 @@ public final class QuestManager {
         return (c, b) -> SharedSuggestionProvider.suggest(QUESTS.keySet(), b);
     }
 
+
+    private static List<String> itemNames() {
+        List<String> out = new ArrayList<>();
+        for (Identifier id : BuiltInRegistries.ITEM.keySet()) {
+            out.add(id.getNamespace().equals("minecraft") ? id.getPath() : id.toString());
+        }
+        return out;
+    }
+
+    private static List<String> blockNames() {
+        List<String> out = new ArrayList<>();
+        for (Identifier id : BuiltInRegistries.BLOCK.keySet()) {
+            out.add(id.getNamespace().equals("minecraft") ? id.getPath() : id.toString());
+        }
+        return out;
+    }
+
+    /** Tab hints for /quest step: the type first, then what each type needs (items, blocks, your coordinates). */
+    private static com.mojang.brigadier.suggestion.SuggestionProvider<CommandSourceStack> stepHints() {
+        return (ctx, b) -> {
+            String rem = b.getRemaining();
+            if (rem.contains("|")) return b.buildFuture();
+            int sp = rem.lastIndexOf(' ');
+            String cur = rem.substring(sp + 1).toLowerCase(Locale.ROOT);
+            String[] done = rem.substring(0, sp + 1).isBlank() ? new String[0] : rem.substring(0, sp + 1).trim().split("\\s+");
+            com.mojang.brigadier.suggestion.SuggestionsBuilder nb = b.createOffset(b.getStart() + sp + 1);
+            Vec3 pos = ctx.getSource().getPosition();
+            List<String> x = List.of(String.valueOf((int) Math.floor(pos.x)));
+            List<String> y = List.of(String.valueOf((int) Math.floor(pos.y)));
+            List<String> z = List.of(String.valueOf((int) Math.floor(pos.z)));
+            List<String> opts = new ArrayList<>();
+            int idx = done.length;
+            if (idx == 0) {
+                opts.addAll(TYPES);
+            } else {
+                String type = done[0];
+                switch (type) {
+                    case "click_frame", "collect", "take_frame" -> {
+                        if (idx == 1) opts.addAll(itemNames());
+                        else if (idx == 2) opts.addAll(List.of("1", "3", "5", "10"));
+                        else opts.add("|");
+                    }
+                    case "click_block" -> {
+                        if (idx == 1) opts.addAll(blockNames());
+                        else if (idx == 2) opts.addAll(List.of("1", "3", "5", "10"));
+                        else opts.add("|");
+                    }
+                    case "reach" -> {
+                        if (idx == 1) opts.addAll(x);
+                        else if (idx == 2) opts.addAll(y);
+                        else if (idx == 3) opts.addAll(z);
+                        else if (idx == 4) opts.addAll(List.of("2", "3", "5", "10"));
+                        else opts.add("|");
+                    }
+                    case "deliver" -> {
+                        if (idx == 1) opts.addAll(itemNames());
+                        else if (idx == 2) opts.addAll(x);
+                        else if (idx == 3) opts.addAll(y);
+                        else if (idx == 4) opts.addAll(z);
+                        else if (idx == 5) opts.addAll(List.of("2", "3", "5", "10"));
+                        else if (idx == 6) opts.addAll(List.of("1", "3", "5", "10"));
+                        else opts.add("|");
+                    }
+                    case "survive" -> {
+                        if (idx == 1) opts.addAll(List.of("30", "60", "120", "300"));
+                        else opts.add("|");
+                    }
+                    default -> {
+                        if (idx == 1) opts.addAll(List.of("1", "2", "3", "5"));
+                        else opts.add("|");
+                    }
+                }
+            }
+            for (String o : opts) if (o.toLowerCase(Locale.ROOT).startsWith(cur)) nb.suggest(o);
+            return nb.buildFuture();
+        };
+    }
+
     private static Quest find(CommandSourceStack src, String id) {
         Quest q = QUESTS.get(id);
         if (q == null) src.sendFailure(Component.literal("Квесту «" + id + "» немає. /quest list"));
@@ -434,7 +573,7 @@ public final class QuestManager {
                             return 1;
                         }))))
                 .then(Commands.literal("step").then(Commands.argument("id", StringArgumentType.word()).suggests(ids())
-                        .then(Commands.argument("args", StringArgumentType.greedyString()).executes(ctx -> {
+                        .then(Commands.argument("args", StringArgumentType.greedyString()).suggests(stepHints()).executes(ctx -> {
                             Quest q = find(ctx.getSource(), StringArgumentType.getString(ctx, "id"));
                             if (q == null) return 0;
                             String full = StringArgumentType.getString(ctx, "args");
@@ -564,7 +703,7 @@ public final class QuestManager {
         s.type = a[0];
         try {
             switch (a[0]) {
-                case "click_frame", "collect" -> {
+                case "click_frame", "collect", "take_frame" -> {
                     if (a.length < 2) return "Формат: " + a[0] + " <предмет або #мітка> [кількість]";
                     s.target = a[1].contains(":") || a[1].startsWith("#") ? a[1] : "minecraft:" + a[1];
                     if (!s.target.startsWith("#")
