@@ -813,5 +813,59 @@ public final class QuestManager {
         return null;
     }
 
+    private static List<String> knownMarks() {
+        Set<String> marks = new java.util.TreeSet<>();
+        for (Quest q : QUESTS.values()) {
+            for (Step st : q.steps) {
+                for (String part : st.target.split(" ")) if (part.startsWith("#") && part.length() > 1) marks.add(part.substring(1));
+            }
+        }
+        return new ArrayList<>(marks);
+    }
+
+    /** /givemark <item> <mark> [count]: gives yourself an item that already carries the mark. */
+    public static LiteralArgumentBuilder<CommandSourceStack> giveMarkCommand() {
+        return Commands.literal("givemark")
+                .requires(QuestAdmin::canUse)
+                .then(Commands.argument("args", StringArgumentType.greedyString()).suggests((c, b) -> {
+                    String rem = b.getRemaining();
+                    int sp = rem.lastIndexOf(' ');
+                    com.mojang.brigadier.suggestion.SuggestionsBuilder nb = b.createOffset(b.getStart() + sp + 1);
+                    String cur = rem.substring(sp + 1).toLowerCase(Locale.ROOT);
+                    int idx = rem.substring(0, sp + 1).isBlank() ? 0 : rem.substring(0, sp + 1).trim().split("\\s+").length;
+                    List<String> opts = idx == 0 ? itemNames() : idx == 1 ? knownMarks() : idx == 2 ? List.of("1", "5", "16", "64") : List.of();
+                    for (String o : opts) if (o.toLowerCase(Locale.ROOT).startsWith(cur)) nb.suggest(o);
+                    return nb.buildFuture();
+                }).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    String[] a = StringArgumentType.getString(ctx, "args").trim().split("\\s+");
+                    if (a.length < 2) {
+                        ctx.getSource().sendFailure(Component.literal("Формат: /givemark <предмет> <мітка> [кількість]"));
+                        return 0;
+                    }
+                    String itemId = a[0].contains(":") ? a[0] : "minecraft:" + a[0];
+                    Identifier id = Identifier.tryParse(itemId);
+                    if (id == null || !BuiltInRegistries.ITEM.containsKey(id)) {
+                        ctx.getSource().sendFailure(Component.literal("Невідомий предмет: " + itemId));
+                        return 0;
+                    }
+                    int count;
+                    try {
+                        count = a.length > 2 ? Integer.parseInt(a[2]) : 1;
+                    } catch (NumberFormatException e) {
+                        ctx.getSource().sendFailure(Component.literal("Кількість має бути числом."));
+                        return 0;
+                    }
+                    ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(id), 1);
+                    count = Math.max(1, Math.min(count, stack.getMaxStackSize()));
+                    stack.setCount(count);
+                    String mark = a[1].startsWith("#") ? a[1].substring(1) : a[1];
+                    CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(MARK_KEY, mark));
+                    if (!p.getInventory().add(stack)) p.drop(stack, false);
+                    ok(ctx.getSource(), "Видано " + count + " x " + itemId + " з міткою «" + mark + "».");
+                    return 1;
+                }));
+    }
+
     private QuestManager() {}
 }
