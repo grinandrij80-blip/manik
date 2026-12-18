@@ -19,6 +19,9 @@ public final class ManiacSelection {
 
     public static boolean isActive() { return active; }
 
+    /** True while this maniac is still choosing who he is (he stands still, no model yet). */
+    public static boolean isChoosing(ServerPlayer player) { return active && CHOICES.containsKey(player.getUUID()); }
+
     public static void begin(MinecraftServer server, java.util.List<ServerPlayer> maniacs, Runnable onDone) {
         ManiacTypes.clear();
         CHOICES.clear();

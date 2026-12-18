@@ -176,8 +176,7 @@ public final class GameCommands {
         pool.removeAll(maniacs);
         Collections.shuffle(pool);
         while (maniacs.size() < finalKillers && !pool.isEmpty()) maniacs.add(pool.remove(0));
-        ManiacSelection.begin(server, maniacs, () ->
-                CinematicManager.beginStart(server, () -> runStart(server, level, maniacs, finalKillers)));
+        CinematicManager.beginStart(server, () -> runStart(server, level, maniacs, finalKillers));
         return 1;
     }
 
@@ -305,6 +304,32 @@ public final class GameCommands {
                     player.sendSystemMessage(Component.literal("У інвентарі немає вільного місця для капкана! Звільни слот."));
                 }
 
+            }
+            player.teleportTo(level, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
+                    Set.of(), player.getYRot(), player.getXRot(), true);
+            player.sendSystemMessage(Component.literal(killer ? "Твоя роль: МАНІЯК" : "Твоя роль: ВИЖИВШИЙ"));
+            if (!killer) {
+                CinematicManager.sendRole(player, false);
+                StaminaManager.beginRound(player);
+            }
+        }
+
+        ExitManager.beginRound(level, survivorIds);
+        CarryManager.beginRound(level);
+        GameConfig.setRunning(true);
+        ContainerCleaner.clear(level);
+        SpectatorManager.beginRound(server);
+        // Survivors are free to run now; the maniacs stand still while they choose who they are.
+        List<ServerPlayer> maniacPlayers = new ArrayList<>(shuffledPlayers.subList(0, Math.min(killers, shuffledPlayers.size())));
+        for (ServerPlayer maniac : maniacPlayers) StaminaManager.freezeKiller(maniac, ManiacSelection.TICKS + 40);
+        ManiacSelection.begin(server, maniacPlayers, () -> activateManiacs(server, maniacPlayers));
+        server.getPlayerList().broadcastSystemMessage(
+                Component.literal("MANIK: гру розпочато! Маніяків: " + killers
+                        + ", виживших: " + (players - killers) + "."), false);
+    }
+
+    /** Type-specific maniac kit: given once the maniac has chosen who he is. */
+    private static void giveManiacKit(ServerPlayer player) {
                 if (ManiacTypes.isClown(player)) {
                     int hammerSlot = -1;
                     for (int slot = 0; slot < 36; slot++) {
@@ -379,26 +404,23 @@ public final class GameCommands {
                     player.sendSystemMessage(Component.literal("Немає вільного місця для розтяжки! Звільни слот."));
                 }
                             }
-            }
-            player.teleportTo(level, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5,
-                    Set.of(), player.getYRot(), player.getXRot(), true);
-            player.sendSystemMessage(Component.literal(killer ? "Твоя роль: МАНІЯК" : "Твоя роль: ВИЖИВШИЙ"));
-            CinematicManager.sendRole(player, killer);
-            StaminaManager.beginRound(player);
-        }
+    }
 
-        ExitManager.beginRound(level, survivorIds);
-        CarryManager.beginRound(level);
-        GameConfig.setRunning(true);
-        ContainerCleaner.clear(level);
-        SpectatorManager.beginRound(server);
-        server.getPlayerList().broadcastSystemMessage(
-                Component.literal("MANIK: гру розпочато! Маніяків: " + killers
-                        + ", виживших: " + (players - killers) + "."), false);
+    /** Runs when the maniacs have chosen: kit, size, speed and the role card. */
+    private static void activateManiacs(MinecraftServer server, List<ServerPlayer> maniacs) {
+        for (ServerPlayer player : maniacs) {
+            if (!GameConfig.isRunning() || !server.getPlayerList().getPlayers().contains(player)
+                    || !player.getTags().contains("manik_killer")) continue;
+            StaminaManager.unfreeze(player);
+            player.removeEffect(net.minecraft.world.effect.MobEffects.SLOWNESS);
+            giveManiacKit(player);
+            StaminaManager.beginRound(player);
+            CinematicManager.sendRole(player, true);
+        }
     }
 
     private static int stop(CommandSourceStack source) {
-        if (ManiacSelection.cancel(source.getServer()) || CinematicManager.cancelStart(source.getServer())) {
+        if (CinematicManager.cancelStart(source.getServer())) {
             source.sendSuccess(() -> Component.literal("MANIK: відлік старту скасовано."), true);
             return 1;
         }
@@ -431,6 +453,7 @@ public final class GameCommands {
     /** Ends the running round (command or escape finish): cleans the map and resets roles. */
     public static void endRound(net.minecraft.server.MinecraftServer server, String message) {
         GameConfig.setRunning(false);
+        ManiacSelection.cancel(server);
         SpectatorManager.endRound();
         ClownManager.clear();
         ExtraManiacs.clearAll(server);

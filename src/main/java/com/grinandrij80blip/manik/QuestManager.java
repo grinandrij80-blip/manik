@@ -217,27 +217,37 @@ public final class QuestManager {
         }
     }
 
-    /** A survivor hits a frame that is not slimed: its item pops out. Counts once per frame. */
-    public static void onFrameTake(ServerPlayer player, ItemFrame frame) {
-        if (!isActive(player)) return;
+    /**
+     * A survivor hits a frame while a "take from frame" step wants its item. The frame keeps its item,
+     * the player gets an exact copy, so the quest can be repeated every round. Returns true to cancel the hit.
+     */
+    public static boolean onFrameTake(ServerPlayer player, ItemFrame frame) {
+        if (!isActive(player) || !(frame.level() instanceof ServerLevel level)) return false;
         ItemStack stack = frame.getItem();
-        if (stack.isEmpty()) return;
+        if (stack.isEmpty()) return false;
         String key = frame.getUUID().toString();
-        boolean counted = false;
+        boolean matched = false, counted = false;
         for (Quest q : new ArrayList<>(QUESTS.values())) {
             if (q.done || q.steps.isEmpty() || q.cur >= q.steps.size()) continue;
             Step s = q.steps.get(q.cur);
             if (!s.type.equals("take_frame") || !itemMatches(s.target, stack)) continue;
+            matched = true;
             if (!s.seen.add(key)) continue;
             s.progress++;
             counted = true;
             if (s.progress >= s.count) finishStep(q, player);
         }
         if (counted) {
-            frame.level().playSound(null, frame.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
+            ItemStack copy = stack.copy();
+            if (!player.getInventory().add(copy)) player.drop(copy, false);
+            spawnCross(level, frame);
+            level.playSound(null, frame.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP,
                     SoundSource.PLAYERS, 0.8F, 1.3F);
             syncAll();
+        } else if (matched) {
+            player.displayClientMessage(Component.literal("З цієї рамки ти вже брав предмет."), true);
         }
+        return matched;
     }
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {

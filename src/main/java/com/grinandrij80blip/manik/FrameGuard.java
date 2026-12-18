@@ -27,7 +27,7 @@ public final class FrameGuard {
     public static boolean onAttack(AttackEntityEvent event) {
         if (slimed(event.getTarget())) return true;
         if (event.getTarget() instanceof ItemFrame frame && event.getEntity() instanceof ServerPlayer player) {
-            QuestManager.onFrameTake(player, frame);
+            return QuestManager.onFrameTake(player, frame);
         }
         return false;
     }

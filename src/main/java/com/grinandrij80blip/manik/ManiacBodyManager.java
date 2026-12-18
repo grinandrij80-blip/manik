@@ -26,7 +26,8 @@ public final class ManiacBodyManager {
         UUID id = player.getUUID();
         boolean maniac = GameConfig.isRunning()
                 && player.isAlive()
-                && player.getTags().contains("manik_killer");
+                && player.getTags().contains("manik_killer")
+                && !ManiacSelection.isChoosing(player);
 
         if (!maniac) {
             removeBody(player);
