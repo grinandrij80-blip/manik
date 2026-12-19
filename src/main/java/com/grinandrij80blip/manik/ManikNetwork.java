@@ -20,6 +20,7 @@ public final class ManikNetwork {
     private record QuestToastPacket(int kind, String title) {}
     private record QuestOpenRequestPacket() {}
     private record QuestOpenPacket() {}
+    private record NpcEditPacket(String id, String name, String skin, String pose, float height, String lines) {}
     private record CarryPacket(boolean carrying) {}
     private record CarrierPacket(int entityId) {}
     private record JumpscarePacket(int kind) {}
@@ -41,7 +42,7 @@ public final class ManikNetwork {
     private record PowerSyncPacket(int cooldown1, int active1, int cooldown2, int active2, boolean enabled, int type) {}
 
     private static final SimpleChannel CHANNEL =
-            ChannelBuilder.named("manik:main").networkProtocolVersion(17).simpleChannel();
+            ChannelBuilder.named("manik:main").networkProtocolVersion(18).simpleChannel();
 
     private static final StreamCodec<RegistryFriendlyByteBuf, UseInputPacket> USE_INPUT_CODEC =
             StreamCodec.of(
@@ -163,6 +164,13 @@ public final class ManikNetwork {
     private static final StreamCodec<RegistryFriendlyByteBuf, QuestOpenPacket> QUEST_OPEN_CODEC =
             StreamCodec.of((buffer, packet) -> {}, buffer -> new QuestOpenPacket());
 
+    private static final StreamCodec<RegistryFriendlyByteBuf, NpcEditPacket> NPC_EDIT_CODEC =
+            StreamCodec.of(
+                    (b, p) -> { b.writeUtf(p.id(), 64); b.writeUtf(p.name(), 128); b.writeUtf(p.skin(), 32);
+                        b.writeUtf(p.pose(), 16); b.writeFloat(p.height()); b.writeUtf(p.lines(), 2000); },
+                    b -> new NpcEditPacket(b.readUtf(64), b.readUtf(128), b.readUtf(32), b.readUtf(16),
+                            b.readFloat(), b.readUtf(2000)));
+
     public static void register() {
         CHANNEL.play().flow(PacketFlow.SERVERBOUND)
                 .addMain(UseInputPacket.class, USE_INPUT_CODEC, (packet, context) -> {
@@ -172,6 +180,11 @@ public final class ManikNetwork {
                 .addMain(QuestOpenRequestPacket.class, QUEST_REQ_CODEC, (packet, context) -> {
                     ServerPlayer sender = context.getSender();
                     if (sender != null) QuestManager.onOpenRequest(sender);
+                })
+                .addMain(NpcEditPacket.class, NPC_EDIT_CODEC, (packet, context) -> {
+                    ServerPlayer sender = context.getSender();
+                    if (sender != null) NpcManager.onEditSave(sender, packet.id(), packet.name(), packet.skin(),
+                            packet.pose(), packet.height(), packet.lines());
                 })
                 .addMain(BlowDonePacket.class, BLOW_DONE_CODEC, (packet, context) -> {
                     ServerPlayer sender = context.getSender();
@@ -203,6 +216,9 @@ public final class ManikNetwork {
                         (packet, context) -> QuestClient.toast(packet.kind(), packet.title()))
                 .addMain(QuestOpenPacket.class, QUEST_OPEN_CODEC,
                         (packet, context) -> QuestClient.open())
+                .addMain(NpcEditPacket.class, NPC_EDIT_CODEC,
+                        (packet, context) -> NpcEditScreen.open(packet.id(), packet.name(), packet.skin(),
+                                packet.pose(), packet.height(), packet.lines()))
                 .addMain(NightPacket.class, NIGHT_CODEC,
                         (packet, context) -> NightClient.setLevel(packet.level()))
                 .addMain(ShakePacket.class, SHAKE_CODEC,
@@ -246,6 +262,14 @@ public final class ManikNetwork {
 
     public static void sendQuestOpen(ServerPlayer player) {
         CHANNEL.send(new QuestOpenPacket(), PacketDistributor.PLAYER.with(player));
+    }
+
+    public static void sendNpcEdit(ServerPlayer player, String id, String name, String skin, String pose, float height, String lines) {
+        CHANNEL.send(new NpcEditPacket(id, name, skin, pose, height, lines), PacketDistributor.PLAYER.with(player));
+    }
+
+    public static void sendNpcEditSave(String id, String name, String skin, String pose, float height, String lines) {
+        CHANNEL.send(new NpcEditPacket(id, name, skin, pose, height, lines), PacketDistributor.SERVER.noArg());
     }
 
     public static void sendQuestOpenRequest() {

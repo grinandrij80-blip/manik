@@ -140,7 +140,14 @@ public final class NpcManager {
         if (!target.getTags().contains(TAG) || !(event.getEntity() instanceof ServerPlayer player)) return false;
         if (event.getHand() != InteractionHand.MAIN_HAND) return true;
         String id = idOf(target);
-        if (id != null) talk(player, id, target);
+        if (id == null) return true;
+        Npc npc = NPCS.get(id);
+        if (npc != null && player.isCreative() && QuestAdmin.canUse(player.createCommandSourceStack())) {
+            ManikNetwork.sendNpcEdit(player, id, npc.name, npc.skin, npc.pose, (float) npc.sitHeight,
+                    String.join(" | ", npc.lines));
+            return true;
+        }
+        talk(player, id, target);
         return true;
     }
 
@@ -158,6 +165,7 @@ public final class NpcManager {
             Runnable send = () -> {
                 player.sendSystemMessage(Component.literal("[" + name + "] ").withStyle(ChatFormatting.GOLD)
                         .append(Component.literal(line).withStyle(ChatFormatting.WHITE)));
+                bubble(npcEntity, id, line, 34);
                 if (npcEntity.level() instanceof ServerLevel level) {
                     level.playSound(null, npcEntity.blockPosition(), SoundEvents.VILLAGER_YES, SoundSource.NEUTRAL, 0.8F, 1.0F);
                 }
@@ -169,12 +177,78 @@ public final class NpcManager {
 
     public static void onServerTick(TickEvent.ServerTickEvent.Post event) {
         server = event.server();
+        if (server.getTickCount() % 100 == 0) sweepBubbles();
         if (TASKS.isEmpty()) return;
         List<Task> ready = new ArrayList<>();
         for (Task t : TASKS) if (--t.left <= 0) ready.add(t);
         TASKS.removeAll(ready);
         for (Task t : ready) {
             try { t.action.run(); } catch (Exception ignored) {}
+        }
+    }
+
+    // ---------------------------------------------------------------- edit menu
+
+    public static void onEditSave(ServerPlayer player, String id, String name, String skin, String pose, float height, String lines) {
+        if (!player.isCreative() || !QuestAdmin.canUse(player.createCommandSourceStack())) return;
+        Npc n = NPCS.get(id);
+        Entity e = find(id);
+        if (n == null || e == null || !(e.level() instanceof ServerLevel level)) {
+            player.sendSystemMessage(Component.literal("NPC зараз не завантажений."));
+            return;
+        }
+        skin = skin.trim();
+        if (!skin.isEmpty() && !validNick(skin)) {
+            player.sendSystemMessage(Component.literal("Нік: до 16 символів, літери, цифри й _."));
+            skin = n.skin;
+        }
+        n.name = cleanText(name);
+        e.setCustomName(Component.literal(n.name.isEmpty() ? id : n.name));
+        e.setCustomNameVisible(true);
+        if (!skin.equals(n.skin) && !skin.isEmpty()) {
+            run(level, e.position(), "data merge entity " + e.getUUID() + " {profile:\"" + skin + "\"}");
+        }
+        n.skin = skin;
+        n.lines = new ArrayList<>();
+        for (String part : lines.split("\\|")) if (!part.trim().isEmpty()) n.lines.add(part.trim());
+        if (!List.of("stand", "sit", "lie").contains(pose)) pose = "stand";
+        boolean poseChanged = !pose.equals(n.pose) || (pose.equals("sit") && Math.abs(height - n.sitHeight) > 0.001);
+        n.pose = pose;
+        if (height >= 0 && height <= 2) n.sitHeight = height;
+        save();
+        if (poseChanged) applyPose(id);
+        player.sendSystemMessage(Component.literal("NPC збережено."));
+    }
+
+    // ---------------------------------------------------------------- speech bubble
+
+    private static final String BUBBLE = "manik_npc_bubble";
+
+    private static void bubble(Entity npcEntity, String id, String line, int ticks) {
+        if (!(npcEntity.level() instanceof ServerLevel level)) return;
+        for (Entity old : new ArrayList<>(level.getAllEntities())) {
+            if (old.getTags().contains(BUBBLE + "_" + id)) old.discard();
+        }
+        String text = line.replace("\\", "").replace("\"", "'");
+        double up = "stand".equals(NPCS.containsKey(id) ? NPCS.get(id).pose : "stand") ? 2.55 : 1.9;
+        Vec3 p = npcEntity.position();
+        run(level, p, String.format(Locale.ROOT,
+                "summon minecraft:text_display %.3f %.3f %.3f {text:{text:\"%s\",color:\"black\"},billboard:\"center\","
+                        + "background:-855638017,line_width:150,see_through:0b,Tags:[\"%s\",\"%s_%s\"]}",
+                p.x, p.y + up, p.z, text, BUBBLE, BUBBLE, id));
+        TASKS.add(new Task(ticks, () -> {
+            for (Entity old : new ArrayList<>(level.getAllEntities())) {
+                if (old.getTags().contains(BUBBLE + "_" + id) && old.tickCount >= ticks - 2) old.discard();
+            }
+        }));
+    }
+
+    private static void sweepBubbles() {
+        if (server == null) return;
+        for (ServerLevel level : server.getAllLevels()) {
+            for (Entity e : new ArrayList<>(level.getAllEntities())) {
+                if (e.getTags().contains(BUBBLE) && e.tickCount > 400) e.discard();
+            }
         }
     }
 
