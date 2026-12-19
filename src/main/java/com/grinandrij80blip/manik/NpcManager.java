@@ -226,7 +226,7 @@ public final class NpcManager {
 
     private static void bubble(Entity npcEntity, String id, String line, int ticks) {
         if (!(npcEntity.level() instanceof ServerLevel level)) return;
-        for (Entity old : new ArrayList<>(level.getAllEntities())) {
+        for (Entity old : allOf(level)) {
             if (old.getTags().contains(BUBBLE + "_" + id)) old.discard();
         }
         String text = line.replace("\\", "").replace("\"", "'");
@@ -237,16 +237,22 @@ public final class NpcManager {
                         + "background:-855638017,line_width:150,see_through:0b,Tags:[\"%s\",\"%s_%s\"]}",
                 p.x, p.y + up, p.z, text, BUBBLE, BUBBLE, id));
         TASKS.add(new Task(ticks, () -> {
-            for (Entity old : new ArrayList<>(level.getAllEntities())) {
+            for (Entity old : allOf(level)) {
                 if (old.getTags().contains(BUBBLE + "_" + id) && old.tickCount >= ticks - 2) old.discard();
             }
         }));
     }
 
+    private static List<Entity> allOf(ServerLevel level) {
+        List<Entity> list = new ArrayList<>();
+        for (Entity e : level.getAllEntities()) list.add(e);
+        return list;
+    }
+
     private static void sweepBubbles() {
         if (server == null) return;
         for (ServerLevel level : server.getAllLevels()) {
-            for (Entity e : new ArrayList<>(level.getAllEntities())) {
+            for (Entity e : allOf(level)) {
                 if (e.getTags().contains(BUBBLE) && e.tickCount > 400) e.discard();
             }
         }

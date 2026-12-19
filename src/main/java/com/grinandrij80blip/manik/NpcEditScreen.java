@@ -18,7 +18,7 @@ public final class NpcEditScreen extends Screen {
     private final String name0, skin0, lines0;
     private int pose;
     private final float height0;
-    private EditBox name, skin, lines, height;
+    private EditBox name, skin, lines, heightBox;
     private Button poseButton;
 
     private NpcEditScreen(String id, String name, String skin, String pose, float height, String lines) {
@@ -49,13 +49,13 @@ public final class NpcEditScreen extends Screen {
         lines = new EditBox(this.font, x, y + 90, w, 20, Component.literal("Репліки"));
         lines.setMaxLength(1500);
         lines.setValue(lines0);
-        height = new EditBox(this.font, x + w - 60, y + 128, 60, 20, Component.literal("Висота"));
-        height.setMaxLength(5);
-        height.setValue(String.valueOf(height0));
+        heightBox = new EditBox(this.font, x + w - 60, y + 128, 60, 20, Component.literal("Висота"));
+        heightBox.setMaxLength(5);
+        heightBox.setValue(String.valueOf(height0));
         this.addRenderableWidget(name);
         this.addRenderableWidget(skin);
         this.addRenderableWidget(lines);
-        this.addRenderableWidget(height);
+        this.addRenderableWidget(heightBox);
         poseButton = Button.builder(poseLabel(), b -> {
             pose = (pose + 1) % POSES.size();
             b.setMessage(poseLabel());
@@ -74,7 +74,7 @@ public final class NpcEditScreen extends Screen {
     private void save() {
         float h = height0;
         try {
-            h = Float.parseFloat(height.getValue().replace(',', '.'));
+            h = Float.parseFloat(heightBox.getValue().replace(',', '.'));
         } catch (NumberFormatException ignored) {
         }
         ManikNetwork.sendNpcEditSave(id, name.getValue(), skin.getValue(), POSES.get(pose), h, lines.getValue());
