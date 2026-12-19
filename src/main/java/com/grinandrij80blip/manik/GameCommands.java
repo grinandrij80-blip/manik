@@ -60,6 +60,7 @@ public final class GameCommands {
         dispatcher.register(NightSettings.command());
         dispatcher.register(QuestAdmin.command());
         dispatcher.register(QuestManager.command());
+        dispatcher.register(NpcManager.command());
         dispatcher.register(QuestManager.giveMarkCommand());
         dispatcher.register(Commands.literal("game")
                 .requires(MainControl::canUse)

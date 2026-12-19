@@ -52,7 +52,7 @@ public final class QuestManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static final List<String> TYPES = List.of("click_frame", "click_block", "collect", "generator",
-            "lever", "rockets", "stun", "escape", "survive", "reach", "take_frame", "deliver");
+            "lever", "rockets", "stun", "escape", "survive", "reach", "take_frame", "deliver", "talk");
 
     public static final class Step {
         String type = "";
@@ -136,6 +136,12 @@ public final class QuestManager {
         if (server == null) return list;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) if (isActive(p)) list.add(p);
         return list;
+    }
+
+    /** A survivor talked to an NPC. Each player counts once per step. */
+    public static void talk(ServerPlayer player, String npcId) {
+        if (!isActive(player)) return;
+        advance("talk", player, player.getUUID().toString(), npcId);
     }
 
     /** A plain event of the game: "generator", "lever", "rockets", "stun", "escape". */
@@ -403,6 +409,7 @@ public final class QuestManager {
             case "escape" -> "Втекти на вертольоті";
             case "survive" -> "Вижити (секунд)";
             case "reach" -> "Дійти до точки " + s.target;
+            case "talk" -> "Поговорити з " + NpcManager.displayName(s.target);
             case "take_frame" -> "Взяти з рамок предмети " + nice(s.target);
             case "deliver" -> {
                 String[] a = s.target.split(" ");
@@ -521,6 +528,11 @@ public final class QuestManager {
                         else if (idx == 4) opts.addAll(z);
                         else if (idx == 5) opts.addAll(List.of("2", "3", "5", "10"));
                         else if (idx == 6) opts.addAll(List.of("1", "3", "5", "10"));
+                        else opts.add("|");
+                    }
+                    case "talk" -> {
+                        if (idx == 1) opts.addAll(NpcManager.ids());
+                        else if (idx == 2) opts.addAll(List.of("1", "2", "3"));
                         else opts.add("|");
                     }
                     case "survive" -> {
@@ -788,6 +800,12 @@ public final class QuestManager {
                             && !BuiltInRegistries.ITEM.containsKey(Identifier.tryParse(s.target))) {
                         return "Невідомий предмет: " + s.target;
                     }
+                    s.count = a.length > 2 ? Integer.parseInt(a[2]) : 1;
+                }
+                case "talk" -> {
+                    if (a.length < 2) return "Формат: talk <id NPC> [скільки гравців]";
+                    if (!NpcManager.exists(a[1])) return "NPC «" + a[1] + "» немає. /npc list";
+                    s.target = a[1];
                     s.count = a.length > 2 ? Integer.parseInt(a[2]) : 1;
                 }
                 case "click_block" -> {

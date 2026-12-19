@@ -91,6 +91,7 @@ public final class ManikMod {
             NightSettings.load(event.getServer());
             QuestAdmin.load(event.getServer());
             QuestManager.load(event.getServer());
+            NpcManager.load(event.getServer());
         });
         BlockEvent.EntityPlaceEvent.BUS.addListener(SpawnPointManager::onBlockPlace);
         BlockEvent.EntityPlaceEvent.BUS.addListener(
@@ -117,6 +118,11 @@ public final class ManikMod {
         PlayerInteractEvent.EntityInteractSpecific.BUS.addListener(
                 (java.util.function.Predicate<PlayerInteractEvent.EntityInteractSpecific>) FrameGuard::onInteractSpecific);
         TickEvent.ServerTickEvent.Post.BUS.addListener(QuestManager::onServerTick);
+        TickEvent.ServerTickEvent.Post.BUS.addListener(NpcManager::onServerTick);
+        AttackEntityEvent.BUS.addListener(
+                (java.util.function.Predicate<AttackEntityEvent>) NpcManager::onAttack);
+        PlayerInteractEvent.EntityInteract.BUS.addListener(
+                (java.util.function.Predicate<PlayerInteractEvent.EntityInteract>) NpcManager::onInteract);
         PlayerInteractEvent.RightClickBlock.BUS.addListener(QuestManager::onRightClickBlock);
         PlayerEvent.PlayerLoggedInEvent.BUS.addListener(event -> {
             if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) QuestManager.sync(sp);
