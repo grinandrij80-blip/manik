@@ -21,6 +21,7 @@ public final class ManikNetwork {
     private record QuestOpenRequestPacket() {}
     private record QuestOpenPacket() {}
     private record NpcEditPacket(String id, String name, String skin, String pose, float height, String lines) {}
+    private record NpcSavePacket(String id, String name, String skin, String pose, float height, String lines) {}
     private record CarryPacket(boolean carrying) {}
     private record CarrierPacket(int entityId) {}
     private record JumpscarePacket(int kind) {}
@@ -171,6 +172,13 @@ public final class ManikNetwork {
                     b -> new NpcEditPacket(b.readUtf(64), b.readUtf(128), b.readUtf(32), b.readUtf(16),
                             b.readFloat(), b.readUtf(2000)));
 
+    private static final StreamCodec<RegistryFriendlyByteBuf, NpcSavePacket> NPC_SAVE_CODEC =
+            StreamCodec.of(
+                    (b, p) -> { b.writeUtf(p.id(), 64); b.writeUtf(p.name(), 128); b.writeUtf(p.skin(), 32);
+                        b.writeUtf(p.pose(), 16); b.writeFloat(p.height()); b.writeUtf(p.lines(), 2000); },
+                    b -> new NpcSavePacket(b.readUtf(64), b.readUtf(128), b.readUtf(32), b.readUtf(16),
+                            b.readFloat(), b.readUtf(2000)));
+
     public static void register() {
         CHANNEL.play().flow(PacketFlow.SERVERBOUND)
                 .addMain(UseInputPacket.class, USE_INPUT_CODEC, (packet, context) -> {
@@ -181,7 +189,7 @@ public final class ManikNetwork {
                     ServerPlayer sender = context.getSender();
                     if (sender != null) QuestManager.onOpenRequest(sender);
                 })
-                .addMain(NpcEditPacket.class, NPC_EDIT_CODEC, (packet, context) -> {
+                .addMain(NpcSavePacket.class, NPC_SAVE_CODEC, (packet, context) -> {
                     ServerPlayer sender = context.getSender();
                     if (sender != null) NpcManager.onEditSave(sender, packet.id(), packet.name(), packet.skin(),
                             packet.pose(), packet.height(), packet.lines());
@@ -269,7 +277,7 @@ public final class ManikNetwork {
     }
 
     public static void sendNpcEditSave(String id, String name, String skin, String pose, float height, String lines) {
-        CHANNEL.send(new NpcEditPacket(id, name, skin, pose, height, lines), PacketDistributor.SERVER.noArg());
+        CHANNEL.send(new NpcSavePacket(id, name, skin, pose, height, lines), PacketDistributor.SERVER.noArg());
     }
 
     public static void sendQuestOpenRequest() {
