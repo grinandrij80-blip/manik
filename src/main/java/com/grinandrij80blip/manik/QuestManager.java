@@ -52,7 +52,7 @@ public final class QuestManager {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static final List<String> TYPES = List.of("click_frame", "click_block", "collect", "generator",
-            "lever", "rockets", "stun", "escape", "survive", "reach", "take_frame", "deliver", "talk");
+            "lever", "rockets", "stun", "escape", "survive", "reach", "take_frame", "deliver", "talk", "stay");
 
     public static final class Step {
         String type = "";
@@ -359,6 +359,29 @@ public final class QuestManager {
                     changed = true;
                     if (st.progress >= st.count) finishStep(q, sv.get(0));
                 }
+                case "stay" -> {
+                    String[] a = st.target.split(" ");
+                    try {
+                        double x = Double.parseDouble(a[0]), y = Double.parseDouble(a[1]), z = Double.parseDouble(a[2]);
+                        double r = Double.parseDouble(a[3]);
+                        ServerPlayer inside = null;
+                        for (ServerPlayer p : sv) if (p.distanceToSqr(x, y, z) <= r * r) inside = p;
+                        if (inside != null) {
+                            st.progress++;
+                            changed = true;
+                            for (ServerPlayer p : sv) {
+                                if (p.distanceToSqr(x, y, z) <= r * r) {
+                                    p.displayClientMessage(Component.literal("Тримайся в зоні: " + st.progress + "/" + st.count), true);
+                                }
+                            }
+                            if (st.progress >= st.count) finishStep(q, inside);
+                        } else if (st.progress > 0) {
+                            st.progress = 0;
+                            changed = true;
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
                 case "reach" -> {
                     String[] a = st.target.split(" ");
                     try {
@@ -409,6 +432,10 @@ public final class QuestManager {
             case "escape" -> "Втекти на вертольоті";
             case "survive" -> "Вижити (секунд)";
             case "reach" -> "Дійти до точки " + s.target;
+            case "stay" -> {
+                String[] a = s.target.split(" ");
+                yield a.length < 4 ? s.target : "Простояти " + s.count + " с у точці " + a[0] + " " + a[1] + " " + a[2] + " (радіус " + a[3] + ")";
+            }
             case "talk" -> "Поговорити з " + NpcManager.displayName(s.target);
             case "take_frame" -> "Взяти з рамок предмети " + nice(s.target);
             case "deliver" -> {
@@ -519,6 +546,14 @@ public final class QuestManager {
                         else if (idx == 2) opts.addAll(y);
                         else if (idx == 3) opts.addAll(z);
                         else if (idx == 4) opts.addAll(List.of("2", "3", "5", "10"));
+                        else opts.add("|");
+                    }
+                    case "stay" -> {
+                        if (idx == 1) opts.addAll(x);
+                        else if (idx == 2) opts.addAll(y);
+                        else if (idx == 3) opts.addAll(z);
+                        else if (idx == 4) opts.addAll(List.of("2", "3", "5", "10"));
+                        else if (idx == 5) opts.addAll(List.of("10", "30", "60", "120"));
                         else opts.add("|");
                     }
                     case "deliver" -> {
@@ -829,6 +864,12 @@ public final class QuestManager {
                     Double.parseDouble(a[1]); Double.parseDouble(a[2]); Double.parseDouble(a[3]);
                     s.target = a[1] + " " + a[2] + " " + a[3] + (a.length > 4 ? " " + Double.parseDouble(a[4]) : " 3");
                     s.count = 1;
+                }
+                case "stay" -> {
+                    if (a.length < 6) return "Формат: stay <x> <y> <z> <радіус> <секунд>";
+                    Double.parseDouble(a[1]); Double.parseDouble(a[2]); Double.parseDouble(a[3]);
+                    s.target = a[1] + " " + a[2] + " " + a[3] + " " + Double.parseDouble(a[4]);
+                    s.count = Integer.parseInt(a[5]);
                 }
                 default -> s.count = a.length > 1 ? Integer.parseInt(a[1]) : 1;
             }
