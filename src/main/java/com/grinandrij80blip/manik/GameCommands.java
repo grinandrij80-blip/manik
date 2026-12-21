@@ -242,21 +242,25 @@ public final class GameCommands {
         List<net.minecraft.world.item.Item> lamps = new ArrayList<>();
         for (int i = 0; i < flashlights; i++) lamps.add(ManikItems.FLASHLIGHT.get());
         for (int i = 0; i < headlamps; i++) lamps.add(ManikItems.HEADLAMP.get());
+        // Wrenches: generators - 1 or - 2 (50/50). They take points right after the lamps.
+        int wrenches = Math.max(0, generatorCount
+                - (java.util.concurrent.ThreadLocalRandom.current().nextBoolean() ? 2 : 1));
+        for (int i = 0; i < wrenches; i++) lamps.add(ManikItems.WRENCH.get());
         int freePoints = itemSpawns.size() - canisterCount;
         if (lamps.size() > freePoints) {
-            server.getPlayerList().broadcastSystemMessage(Component.literal("MANIK: мало жовтих точок, ліхтариків з'явиться "
+            server.getPlayerList().broadcastSystemMessage(Component.literal("MANIK: мало жовтих точок, ліхтариків і ключів з'явиться "
                     + freePoints + " із " + lamps.size() + "."), false);
         }
 
         for (int i = canisterCount; i < itemSpawns.size(); i++) {
             BlockPos itemPos = itemSpawns.get(i);
-            // 10% stun gun, 5% hay (joke), 10% nut, 30% crowbar, 25% medkit, 20% wrench.
+            // 10% stun gun, 5% hay (joke), 10% nut, 10% adrenaline, 30% crowbar, 35% medkit (wrenches are placed by formula).
             int utilityRoll = java.util.concurrent.ThreadLocalRandom.current().nextInt(100);
             net.minecraft.world.item.Item utilityChoice = utilityRoll < 10 ? ManikItems.STUN_GUN.get()
                     : utilityRoll < 15 ? ManikItems.HAY.get()
                     : utilityRoll < 25 ? ManikItems.MACADAMIA.get()
-                    : utilityRoll < 55 ? ManikItems.CROWBAR.get()
-                    : utilityRoll < 80 ? ManikItems.MEDKIT.get() : ManikItems.WRENCH.get();
+                    : utilityRoll < 35 ? ManikItems.ADRENALINE.get()
+                    : utilityRoll < 65 ? ManikItems.CROWBAR.get() : ManikItems.MEDKIT.get();
             int lamp = i - canisterCount;
             net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(
                     lamp < lamps.size() ? lamps.get(lamp) : utilityChoice);

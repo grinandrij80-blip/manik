@@ -41,7 +41,7 @@ public final class StaminaManager {
     /** Survivor speed with the weight of carried items (only during a round). */
     private static double survivorSpeed(ServerPlayer player) {
         if (!GameConfig.isRunning() || !player.getTags().contains("manik_survivor")) return SURVIVOR_WALK_SPEED;
-        return SURVIVOR_WALK_SPEED * ItemWeight.speedFactor(player);
+        return SURVIVOR_WALK_SPEED * ItemWeight.speedFactor(player) * adrSpeed(player);
     }
 
     private static double staminaSlow(ServerPlayer player) {
@@ -59,6 +59,33 @@ public final class StaminaManager {
     // 150 points = 100 + 50%. Sprint drains 1/tick (7.5 s), regen 0.5/tick.
     private static final double MAX_STAMINA = 150.0;
     private static final long EXHAUST_TICKS = 140L; // 7 s without sprint after full depletion
+
+    // Adrenaline: 3 s of x2.5 speed and half stamina drain, then 5 s of 10% slowness.
+    private static final Map<UUID, Long> ADR_BOOST = new HashMap<>();
+    private static final Map<UUID, Long> ADR_SLOW = new HashMap<>();
+
+    public static void adrenaline(ServerPlayer player) {
+        long now = player.level().getGameTime();
+        ADR_BOOST.put(player.getUUID(), now + 60L);
+        ADR_SLOW.put(player.getUUID(), now + 60L + 100L);
+        player.displayClientMessage(Component.literal("Адреналін! Швидкість x2.5 на 3 секунди."), true);
+    }
+
+    private static boolean adrBoost(ServerPlayer player) {
+        Long until = ADR_BOOST.get(player.getUUID());
+        return until != null && player.level().getGameTime() < until;
+    }
+
+    private static double adrSpeed(ServerPlayer player) {
+        if (adrBoost(player)) return 2.5D;
+        Long until = ADR_SLOW.get(player.getUUID());
+        return until != null && player.level().getGameTime() < until ? 0.9D : 1.0D;
+    }
+
+    private static void adrClear(ServerPlayer player) {
+        ADR_BOOST.remove(player.getUUID());
+        ADR_SLOW.remove(player.getUUID());
+    }
 
     private static final class StaminaState {
         double stamina = MAX_STAMINA;
@@ -120,6 +147,7 @@ public final class StaminaManager {
         StaminaState state = STATES.computeIfAbsent(killer.getUUID(), ignored -> new StaminaState());
         long now = killer.level().getGameTime();
         if (now < state.stunnedUntil) return false;
+        if (ManiacTypes.get(killer) == ManiacTypes.ANGEL) ticks *= 2; // the Fallen Angel stays stunned twice as long
 
         state.stunnedUntil = now + ticks;
         state.jumpBlockedUntil = Math.max(state.jumpBlockedUntil, now + ticks);
@@ -178,7 +206,7 @@ public final class StaminaManager {
         } else if (player.isSprinting()) {
             setScale(player, ExtraManiacs.isMinion(player) ? ExtraManiacs.MINION_SCALE : 1.0D);
             setWalkSpeed(player, survivorSpeed(player));
-            state.stamina = Math.max(0.0, state.stamina - 1.0);
+            state.stamina = Math.max(0.0, state.stamina - (adrBoost(player) ? 0.5 : 1.0));
             if (state.stamina <= 0.0) {
                 state.exhaustedUntil = now + Math.round(EXHAUST_TICKS * staminaSlow(player));
                 state.jumpBlockedUntil = now + 40L;
@@ -247,6 +275,7 @@ public final class StaminaManager {
         boolean killer = player.getTags().contains("manik_killer");
         setScale(player, killer ? ManiacTypes.scale(player) : 1.0D);
         setWalkSpeed(player, killer ? ManiacTypes.walkSpeed(player) : SURVIVOR_WALK_SPEED);
+        adrClear(player);
         STATES.put(player.getUUID(), new StaminaState());
         boolean canSprint = !player.getTags().contains("manik_killer");
         ManikNetwork.sendStamina(player, 100, 0, 0, false, canSprint);
@@ -256,6 +285,7 @@ public final class StaminaManager {
         for (ServerPlayer player : players) {
             setScale(player, ExtraManiacs.isMinion(player) ? ExtraManiacs.MINION_SCALE : 1.0D);
             setWalkSpeed(player, SURVIVOR_WALK_SPEED);
+            adrClear(player);
             clearStun(player, STATES.remove(player.getUUID()));
             ManikNetwork.sendStamina(player, 100, 0, 0, false, true);
         }
@@ -265,6 +295,7 @@ public final class StaminaManager {
         if (event.getEntity() instanceof ServerPlayer player) {
             setScale(player, ExtraManiacs.isMinion(player) ? ExtraManiacs.MINION_SCALE : 1.0D);
             setWalkSpeed(player, SURVIVOR_WALK_SPEED);
+            adrClear(player);
             clearStun(player, STATES.remove(player.getUUID()));
         }
     }

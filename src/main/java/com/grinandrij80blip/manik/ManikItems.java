@@ -20,6 +20,9 @@ public final class ManikItems {
     public static final RegistryObject<Item> MEDKIT = ITEMS.register("medkit",
             () -> new MedkitItem(new Item.Properties().setId(ITEMS.key("medkit")).stacksTo(1)));
 
+    public static final RegistryObject<Item> ADRENALINE = ITEMS.register("adrenaline",
+            () -> new AdrenalineItem(new Item.Properties().setId(ITEMS.key("adrenaline")).stacksTo(1)));
+
     public static final RegistryObject<Item> CROWBAR = ITEMS.register("crowbar",
             () -> new CrowbarItem(new Item.Properties()
                     .setId(ITEMS.key("crowbar"))

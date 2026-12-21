@@ -87,12 +87,12 @@ public final class ClownManager {
     private static final java.util.Map<UUID, int[]> WHEEL = new java.util.HashMap<>();
     private static int serverTicks;
 
-    /** Every living survivor gets their own wheel: 50% poison (like a bad nut), 50% blindness for 10 s. */
+    /** Every living survivor gets their own wheel: 25% each: blindness 10 s, poison, glowing through walls 10 s, levitation III for 2 s. */
     public static void castWheel(ServerPlayer clown) {
         for (ServerPlayer other : clown.level().getServer().getPlayerList().getPlayers()) {
             if (other == clown || !other.isAlive() || other.isSpectator()
                     || !other.getTags().contains("manik_survivor")) continue;
-            int result = other.getRandom().nextBoolean() ? 1 : 0; // 1 = poison, 0 = blindness
+            int result = other.getRandom().nextInt(4); // 0 blindness, 1 poison, 2 glowing, 3 levitation
             WHEEL.put(other.getUUID(), new int[]{serverTicks + WHEEL_TICKS, result});
             ManikNetwork.sendWheel(other, result);
         }
@@ -113,6 +113,14 @@ public final class ClownManager {
                 victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.POISON, MacadamiaItem.POISON_TICKS, 0, false, true, true));
                 victim.displayClientMessage(Component.literal("Колесо вибрало отруту! Вона забере 4 серця."), true);
+            } else if (entry.getValue()[1] == 2) {
+                victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.GLOWING, 200, 0, false, false, true));
+                victim.displayClientMessage(Component.literal("Колесо вибрало підсвічування! Тебе видно крізь стіни 10 секунд."), true);
+            } else if (entry.getValue()[1] == 3) {
+                victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.LEVITATION, 40, 2, false, true, true));
+                victim.displayClientMessage(Component.literal("Колесо вибрало левітацію!"), true);
             } else {
                 victim.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.BLINDNESS, 200, 0, false, true, true));

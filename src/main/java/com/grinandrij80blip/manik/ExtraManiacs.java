@@ -654,7 +654,7 @@ public final class ExtraManiacs {
                         a.stamina = 0.0D;
                         setFly(p, false, false);
                         StaminaManager.stunKiller(p, ANGEL_STUN_TICKS);
-                        p.displayClientMessage(Component.literal("Крила знесилили! Ти падаєш і оглушений на 5 с."), true);
+                        p.displayClientMessage(Component.literal("Крила знесилили! Ти падаєш і оглушений на 10 с."), true);
                     }
                 } else {
                     a.stamina = Math.min(ANGEL_FLIGHT_TICKS, a.stamina + ANGEL_REGEN_PER_TICK);

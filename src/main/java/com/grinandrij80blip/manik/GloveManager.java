@@ -138,7 +138,7 @@ public final class GloveManager {
             }
 
             if (stunGun) {
-                ShockManager.start(target, stunTicks);
+                ShockManager.start(target, ManiacTypes.get(target) == ManiacTypes.ANGEL ? stunTicks * 2 : stunTicks);
             }
 
             if (crowbar) {

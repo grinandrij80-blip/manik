@@ -7,7 +7,7 @@ import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 
 import java.util.Random;
 
-/** Circus wheel of fortune shown to a survivor hit by the clown's gift box: poison or blindness. */
+/** Circus wheel of fortune shown to a survivor hit by the clown's gift box: poison, blindness, glowing or levitation. */
 public final class WheelHud {
     private static final int SPIN_TICKS = ClownManager.WHEEL_TICKS;
     private static final int HOLD_TICKS = 28;
@@ -15,7 +15,7 @@ public final class WheelHud {
 
     private static long startNanos;
     private static boolean running;
-    private static int result;      // 1 poison, 0 blindness
+    private static int result;      // 0 blindness, 1 poison, 2 glowing, 3 levitation
     private static int wedge;       // landing wedge
 
     public static void register() {
@@ -25,8 +25,9 @@ public final class WheelHud {
 
     public static void start(int res) {
         result = res;
-        // even wedges are poison, odd wedges are blindness
-        wedge = new Random().nextInt(WEDGES / 2) * 2 + (res == 1 ? 0 : 1);
+        // wedge % 4: 0 poison, 1 blindness, 2 glowing, 3 levitation
+        int kind = res == 1 ? 0 : res == 0 ? 1 : res;
+        wedge = new Random().nextInt(WEDGES / 4) * 4 + kind;
         startNanos = System.nanoTime();
         running = true;
     }
@@ -103,12 +104,12 @@ public final class WheelHud {
         g.pose().popMatrix();
 
         if (t >= SPIN_TICKS) {
-            String label = result == 1 ? "ОТРУТА!" : "СЛІПОТА!";
+            String label = result == 1 ? "ОТРУТА!" : result == 2 ? "ПІДСВІЧУВАННЯ!" : result == 3 ? "ЛЕВІТАЦІЯ!" : "СЛІПОТА!";
             g.pose().pushMatrix();
             g.pose().translate(w / 2, cy + radius + 26);
             g.pose().scale(2.5F, 2.5F);
             g.drawString(mc.font, label, -mc.font.width(label) / 2, -4,
-                    color(result == 1 ? 0x62E04A : 0xB070FF, alpha));
+                    color(result == 1 ? 0x62E04A : result == 2 ? 0xFFE45A : result == 3 ? 0x5ADCFF : 0xB070FF, alpha));
             g.pose().popMatrix();
         }
     }
@@ -122,10 +123,13 @@ public final class WheelHud {
         int k = (int) (theta / (360.0 / WEDGES));
         double within = theta - k * (360.0 / WEDGES);
         if (within < 1.2 || within > (360.0 / WEDGES) - 1.2) return 0xF2F2F2;
-        boolean poison = k % 2 == 0;
         boolean inner = dist < radius * 0.55;
-        if (poison) return inner ? 0x3FA830 : 0x62E04A;
-        return inner ? 0x5A2A9A : 0x8A48E0;
+        return switch (k % 4) {
+            case 0 -> inner ? 0x3FA830 : 0x62E04A;   // poison
+            case 1 -> inner ? 0x5A2A9A : 0x8A48E0;   // blindness
+            case 2 -> inner ? 0xC9A31A : 0xFFE45A;   // glowing
+            default -> inner ? 0x1F8FB5 : 0x5ADCFF;  // levitation
+        };
     }
 
     private WheelHud() {}

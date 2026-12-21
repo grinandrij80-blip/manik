@@ -45,6 +45,7 @@ public final class ManikMod {
                         output.accept(ManikBlocks.TRAP_ITEM.get());
                         output.accept(ManikBlocks.HAND_TRAP_ITEM.get());
                         output.accept(ManikItems.MEDKIT.get());
+                        output.accept(ManikItems.ADRENALINE.get());
                         output.accept(ManikItems.MACADAMIA.get());
                         output.accept(ManikItems.CROWBAR.get());
                         output.accept(ManikItems.STUN_GUN.get());
