@@ -30,8 +30,10 @@ public final class DanielManager {
 
     private static Path find(MinecraftServer server) {
         Path world = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+        Path game = Path.of("").toAbsolutePath().normalize();
         for (Path p : new Path[]{world.resolve("daniel.png"),
-                world.getParent() == null ? world.resolve("daniel.png") : world.getParent().resolve("daniel.png")}) {
+                world.getParent() == null ? world.resolve("daniel.png") : world.getParent().resolve("daniel.png"),
+                game.resolve("daniel.png")}) {
             if (Files.exists(p)) return p;
         }
         return null;
@@ -48,6 +50,7 @@ public final class DanielManager {
                 Path world = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
                 lastProblem = "Файл daniel.png не знайдено. Шукав тут: " + world.resolve("daniel.png") + " і тут: "
                         + (world.getParent() == null ? "-" : world.getParent().resolve("daniel.png"))
+                        + " і тут: " + Path.of("").toAbsolutePath().normalize().resolve("daniel.png")
                         + ". Якщо файл називається daniel.png.png, вимкни приховування розширень у Windows і перейменуй його.";
                 return false;
             }
