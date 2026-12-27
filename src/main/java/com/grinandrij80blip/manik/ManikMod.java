@@ -69,6 +69,7 @@ public final class ManikMod {
             ClientInputHandler.register();
             StaminaHud.register();
             ManiacClient.register();
+            DanielClient.register();
             PowerHud.register();
             ExitHud.register();
             ShakeClient.register();
@@ -93,6 +94,7 @@ public final class ManikMod {
             QuestAdmin.load(event.getServer());
             QuestManager.load(event.getServer());
             NpcManager.load(event.getServer());
+            DanielManager.load(event.getServer());
         });
         BlockEvent.EntityPlaceEvent.BUS.addListener(SpawnPointManager::onBlockPlace);
         BlockEvent.EntityPlaceEvent.BUS.addListener(
@@ -126,7 +128,10 @@ public final class ManikMod {
                 (java.util.function.Predicate<PlayerInteractEvent.EntityInteract>) NpcManager::onInteract);
         PlayerInteractEvent.RightClickBlock.BUS.addListener(QuestManager::onRightClickBlock);
         PlayerEvent.PlayerLoggedInEvent.BUS.addListener(event -> {
-            if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) QuestManager.sync(sp);
+            if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer sp) {
+                QuestManager.sync(sp);
+                DanielManager.onLogin(sp);
+            }
         });
         PlayerInteractEvent.RightClickBlock.BUS.addListener(ExtraManiacs::onRightClickBlock);
         BlockEvent.BreakEvent.BUS.addListener(

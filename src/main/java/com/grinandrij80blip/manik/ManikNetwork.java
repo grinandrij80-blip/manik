@@ -20,6 +20,8 @@ public final class ManikNetwork {
     private record QuestToastPacket(int kind, String title) {}
     private record QuestOpenRequestPacket() {}
     private record QuestOpenPacket() {}
+    private record DanielPhotoPacket(int index, int total, byte[] data) {}
+    private record DanielStatePacket(boolean on) {}
     private record NpcEditPacket(String id, String name, String skin, String pose, float height, String lines) {}
     private record NpcSavePacket(String id, String name, String skin, String pose, float height, String lines) {}
     private record CarryPacket(boolean carrying) {}
@@ -43,7 +45,7 @@ public final class ManikNetwork {
     private record PowerSyncPacket(int cooldown1, int active1, int cooldown2, int active2, boolean enabled, int type) {}
 
     private static final SimpleChannel CHANNEL =
-            ChannelBuilder.named("manik:main").networkProtocolVersion(18).simpleChannel();
+            ChannelBuilder.named("manik:main").networkProtocolVersion(19).simpleChannel();
 
     private static final StreamCodec<RegistryFriendlyByteBuf, UseInputPacket> USE_INPUT_CODEC =
             StreamCodec.of(
@@ -179,6 +181,13 @@ public final class ManikNetwork {
                     b -> new NpcSavePacket(b.readUtf(64), b.readUtf(128), b.readUtf(32), b.readUtf(16),
                             b.readFloat(), b.readUtf(2000)));
 
+    private static final StreamCodec<RegistryFriendlyByteBuf, DanielPhotoPacket> DANIEL_PHOTO_CODEC =
+            StreamCodec.of(
+                    (b, p) -> { b.writeVarInt(p.index()); b.writeVarInt(p.total()); b.writeByteArray(p.data()); },
+                    b -> new DanielPhotoPacket(b.readVarInt(), b.readVarInt(), b.readByteArray(60000)));
+    private static final StreamCodec<RegistryFriendlyByteBuf, DanielStatePacket> DANIEL_STATE_CODEC =
+            StreamCodec.of((b, p) -> b.writeBoolean(p.on()), b -> new DanielStatePacket(b.readBoolean()));
+
     public static void register() {
         CHANNEL.play().flow(PacketFlow.SERVERBOUND)
                 .addMain(UseInputPacket.class, USE_INPUT_CODEC, (packet, context) -> {
@@ -227,6 +236,10 @@ public final class ManikNetwork {
                 .addMain(NpcEditPacket.class, NPC_EDIT_CODEC,
                         (packet, context) -> NpcEditScreen.open(packet.id(), packet.name(), packet.skin(),
                                 packet.pose(), packet.height(), packet.lines()))
+                .addMain(DanielPhotoPacket.class, DANIEL_PHOTO_CODEC,
+                        (packet, context) -> DanielClient.onChunk(packet.index(), packet.total(), packet.data()))
+                .addMain(DanielStatePacket.class, DANIEL_STATE_CODEC,
+                        (packet, context) -> DanielClient.onState(packet.on()))
                 .addMain(NightPacket.class, NIGHT_CODEC,
                         (packet, context) -> NightClient.setLevel(packet.level()))
                 .addMain(ShakePacket.class, SHAKE_CODEC,
@@ -278,6 +291,14 @@ public final class ManikNetwork {
 
     public static void sendNpcEditSave(String id, String name, String skin, String pose, float height, String lines) {
         CHANNEL.send(new NpcSavePacket(id, name, skin, pose, height, lines), PacketDistributor.SERVER.noArg());
+    }
+
+    public static void sendDanielPhoto(ServerPlayer player, int index, int total, byte[] data) {
+        CHANNEL.send(new DanielPhotoPacket(index, total, data), PacketDistributor.PLAYER.with(player));
+    }
+
+    public static void sendDanielState(ServerPlayer player, boolean on) {
+        CHANNEL.send(new DanielStatePacket(on), PacketDistributor.PLAYER.with(player));
     }
 
     public static void sendQuestOpenRequest() {

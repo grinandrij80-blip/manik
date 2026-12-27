@@ -107,6 +107,7 @@ public final class SurvivorBodyRenderer
                 state.skin = skin.body().texturePath();
                 state.slim = !minion && skin.model().toString().equalsIgnoreCase("slim");
                 if (minion) state.skin = state.legacy ? MINION_SKIN : MINION_SKIN_HD; // new = detailed 256 px
+                else if (DanielClient.isOn()) { state.skin = DanielClient.SURVIVOR_ID; state.slim = false; }
             }
             Minecraft minecraft = Minecraft.getInstance();
             state.hiddenFromOwner = owner == minecraft.player
