@@ -15,11 +15,6 @@ jobs:
       - name: Probe
         run: |
           R=/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/forge/net/minecraftforge/forge/1.21.11-61.1.5/official/1.21.11/recompiled.jar
-          C=/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/minecraft_tasks/1.21.11/client.jar
-          F=$(find /home/runner/.gradle -name "forge-1.21.11-61.1.5-userdev.jar" | head -1)
-          CP="$R:$C:$F:$(find /home/runner/.gradle -name 'forge-1.21.11-61.1.5*.jar' | tr '\n' ':')"
-          echo "== assets"; unzip -l $C | grep -E "assets/minecraft/(textures/environment|textures/gui/container/inventory|atlases/celestials|textures/atlas)" | awk '{print $4}'
-          unzip -p $C assets/minecraft/atlases/celestials.json
-          echo "== pack classes"
-          for c in net.minecraft.server.packs.PackResources net.minecraft.server.packs.AbstractPackResources net.minecraft.server.packs.PackLocationInfo net.minecraft.server.repository.Pack net.minecraft.server.repository.Pack\$ResourcesSupplier net.minecraft.server.repository.PackSelectionConfig net.minecraft.server.repository.RepositorySource net.minecraft.server.packs.metadata.pack.PackMetadataSection net.minecraft.server.packs.resources.IoSupplier net.minecraftforge.event.AddPackFindersEvent net.minecraftforge.client.event.ScreenEvent\$BackgroundRendered net.minecraft.client.gui.GuiGraphics net.minecraft.server.packs.PackType net.minecraft.server.packs.repository.Pack net.minecraft.server.packs.repository.PackSource net.minecraft.client.Minecraft; do echo "=== $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -v lambda | head -70; done
-          echo "== AddPackFindersEvent"; unzip -l $F | grep -i -E "AddPackFinders|ScreenEvent" | head
+          CP="$R:$(find /home/runner/.gradle -name 'forge-1.21.11-61.1.5*.jar' | tr '\n' ':')"
+          for c in net.minecraft.client.renderer.texture.TextureAtlas net.minecraft.client.renderer.texture.TextureAtlasSprite net.minecraft.client.renderer.texture.SpriteContents net.minecraft.client.resources.model.AtlasManager com.mojang.blaze3d.systems.CommandEncoder com.mojang.blaze3d.textures.GpuTexture com.mojang.blaze3d.systems.RenderSystem net.minecraft.client.renderer.texture.TextureContents net.minecraft.client.renderer.entity.state.AvatarRenderState net.minecraftforge.client.event.RegisterClientReloadListenersEvent; do echo "=== $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -v lambda | head -70; done
+          echo "=== Minecraft reload"; javap -p -cp "$CP" net.minecraft.client.Minecraft | grep -i -E "reload|getAtlas|atlasManager|getTextureManager"
