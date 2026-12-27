@@ -14,9 +14,9 @@ jobs:
       - run: gradle build --no-daemon
       - name: Probe
         run: |
-          J=$(find ~/.gradle -name "*.jar" | grep -i -E "minecraft|forge" | grep -v -E "sources|universal|installer|bootstrap" | head -50)
-          echo "$J"
+          J=$(find / -name "*.jar" -size +3M 2>/dev/null | while read f; do if unzip -l "$f" 2>/dev/null | grep -q "net/minecraft/client/renderer/texture/TextureManager.class"; then echo "$f"; fi; done | head -3)
+          echo "FOUND: $J"
           CP=$(echo "$J" | tr '\n' ':')
-          for c in net.minecraft.client.renderer.texture.TextureManager net.minecraft.client.renderer.texture.DynamicTexture net.minecraft.client.renderer.texture.SimpleTexture net.minecraft.client.renderer.texture.ReloadableTexture net.minecraft.client.renderer.texture.AbstractTexture com.mojang.blaze3d.platform.NativeImage net.minecraft.client.renderer.SkyRenderer net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.gui.screens.inventory.InventoryScreen net.minecraft.client.gui.GuiGraphics net.minecraft.client.renderer.entity.player.AvatarRenderer net.minecraft.client.renderer.entity.player.PlayerRenderer; do echo "=== $c"; javap -p -cp "$CP" $c 2>&1 | head -120; done
+          for c in net.minecraft.client.renderer.texture.TextureManager net.minecraft.client.renderer.texture.DynamicTexture net.minecraft.client.renderer.texture.SimpleTexture net.minecraft.client.renderer.texture.ReloadableTexture net.minecraft.client.renderer.texture.AbstractTexture com.mojang.blaze3d.platform.NativeImage net.minecraft.client.renderer.SkyRenderer net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.gui.screens.inventory.InventoryScreen; do echo "=== $c"; javap -p -cp "$CP" $c 2>&1 | head -90; done
           echo "=== sky textures"; for j in $(echo "$J"); do unzip -l $j 2>/dev/null | grep -E "environment/.*(sun|moon)" ; done
-          echo "=== container bg"; for j in $(echo "$J"); do unzip -l $j 2>/dev/null | grep -E "textures/gui/container/(inventory|generic_54)" ; done
+          echo "=== container bg"; for j in $(echo "$J"); do unzip -l $j 2>/dev/null | grep -E "textures/gui/container/inventory|gui/sprites/container/inventory" ; done
