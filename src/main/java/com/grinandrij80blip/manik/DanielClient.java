@@ -46,9 +46,6 @@ public final class DanielClient {
             new Panel("dispenser", 176, 166), new Panel("hopper", 176, 133),
             new Panel("shulker_box", 176, 167));
 
-    private static final java.util.Map<Identifier, Identifier> SKINS = new java.util.HashMap<>();
-    private static final java.util.Map<Identifier, long[]> SKIN_TRIES = new java.util.HashMap<>();
-
     private static byte[][] parts;
     private static int got;
     private static NativeImage photo;
@@ -98,7 +95,6 @@ public final class DanielClient {
             int target = Math.min(side, 1024);
             photo = target == side ? square : scaled(square, target, target, true);
             if (photo != square) square.close();
-            SKINS.clear();
             if (on) apply(true);
         } catch (Exception ignored) {
         }
@@ -123,9 +119,14 @@ public final class DanielClient {
             } catch (Exception ignored) {
             }
         }
-        for (Identifier skin : SKINS.values()) tm.release(skin);
-        SKINS.clear();
-        SKIN_TRIES.clear();
+        try {
+            if (enable) buildFace(tm);
+            else if (faceBuilt) {
+                tm.release(FACE_ID);
+                faceBuilt = false;
+            }
+        } catch (Exception ignored) {
+        }
         for (Panel panel : PANELS) {
             Identifier id = Identifier.parse("minecraft:textures/gui/container/" + panel.name() + ".png");
             try {
@@ -227,7 +228,7 @@ public final class DanielClient {
 
     // ------------------------------------------------------------- GUI panels
 
-    /** The container texture upscaled 4x, with every light-grey panel pixel replaced by the photo (slots stay). */
+    /** The container texture upscaled 4x: the light-grey panel is the photo, the slot interiors are the same photo darkened. */
     private static NativeImage panelTexture(Minecraft mc, Identifier id, Panel panel) throws Exception {
         NativeImage base;
         try (InputStream in = mc.getResourceManager().getResourceOrThrow(id).open()) {
@@ -239,8 +240,18 @@ public final class DanielClient {
         for (int y = 0; y < out.getHeight(); y++) {
             for (int x = 0; x < out.getWidth(); x++) {
                 int c = base.getPixel(x / f, y / f);
-                boolean grey = (c & 0xFFFFFF) == 0xC6C6C6 && x < panel.w() * f && y < panel.h() * f;
-                out.setPixel(x, y, grey ? region.getPixel(x, y) : c);
+                boolean inside = x < panel.w() * f && y < panel.h() * f;
+                int rgb = c & 0xFFFFFF;
+                if (inside && rgb == 0xC6C6C6) {
+                    out.setPixel(x, y, region.getPixel(x, y));
+                } else if (inside && rgb == 0x8B8B8B) {
+                    // slot interior: the same photo, darkened
+                    int p = region.getPixel(x, y);
+                    int r = ((p >> 16) & 255) * 11 / 20, g = ((p >> 8) & 255) * 11 / 20, b = (p & 255) * 11 / 20;
+                    out.setPixel(x, y, 0xFF000000 | (r << 16) | (g << 8) | b);
+                } else {
+                    out.setPixel(x, y, c);
+                }
             }
         }
         base.close();
@@ -248,73 +259,26 @@ public final class DanielClient {
         return out;
     }
 
-    // ------------------------------------------------------------- player skins
+    // ------------------------------------------------------------- face overlay for survivors
 
-    /** The player's own skin with the photo over the face, built once per skin; the plain skin until it can be read. */
-    public static Identifier skinFor(Identifier skinId) {
-        if (!isOn() || skinId == null) return skinId;
-        Identifier done = SKINS.get(skinId);
-        if (done != null) return done;
-        long now = System.currentTimeMillis();
-        long[] tries = SKIN_TRIES.computeIfAbsent(skinId, k -> new long[]{0, 0});
-        if (now - tries[0] < 1500) return skinId;
-        tries[0] = now;
-        tries[1]++;
-        Minecraft mc = Minecraft.getInstance();
-        try {
-            NativeImage base = readPixels(mc, skinId);
-            if (base == null && tries[1] >= 3) {
-                try (InputStream in = mc.getResourceManager().getResourceOrThrow(
-                        Identifier.parse("minecraft:textures/entity/player/wide/steve.png")).open()) {
-                    base = NativeImage.read(in);
-                }
-            }
-            if (base == null) return skinId;
-            int bw = base.getWidth(), bh = base.getHeight();
-            int f = Math.max(1, 1024 / bw);
-            int u = Math.max(1, bw / 64);
-            NativeImage out = new NativeImage(bw * f, bh * f, false);
-            for (int y = 0; y < out.getHeight(); y++) {
-                for (int x = 0; x < out.getWidth(); x++) out.setPixel(x, y, base.getPixel(x / f, y / f));
-            }
-            base.close();
-            int rx = 8 * u * f, ry = 8 * u * f, rs = 8 * u * f;
-            NativeImage face = scaled(photo, rs, rs, true);
-            for (int y = 0; y < rs; y++) {
-                for (int x = 0; x < rs; x++) out.setPixel(rx + x, ry + y, face.getPixel(x, y));
-            }
-            face.close();
-            // the hair layer over the face would hide the photo
-            int hx = 40 * u * f, hy = 8 * u * f;
-            for (int y = 0; y < rs; y++) {
-                for (int x = 0; x < rs; x++) out.setPixel(hx + x, hy + y, 0);
-            }
-            Identifier nid = Identifier.fromNamespaceAndPath("manik", "daniel_skin/" + Integer.toHexString(skinId.hashCode()));
-            mc.getTextureManager().register(nid, new DynamicTexture(() -> "manik daniel skin", out));
-            SKINS.put(skinId, nid);
-            return nid;
-        } catch (Throwable e) {
-            return skinId;
-        }
-    }
+    /** A mostly transparent skin: only the face is the photo. Drawn over the player's own skin by the survivor renderer. */
+    public static final Identifier FACE_ID = Identifier.parse("manik:daniel_face_overlay");
+    private static boolean faceBuilt;
 
-    /** Pixels of a skin texture: from a dynamic texture if the skin was downloaded, else from the resources. */
-    private static NativeImage readPixels(Minecraft mc, Identifier id) {
-        try {
-            AbstractTexture t = mc.getTextureManager().getTexture(id);
-            if (t instanceof DynamicTexture d && d.getPixels() != null) {
-                NativeImage src = d.getPixels();
-                NativeImage copy = new NativeImage(src.getWidth(), src.getHeight(), false);
-                copy.copyFrom(src);
-                return copy;
-            }
-        } catch (Throwable ignored) {
+    public static boolean faceReady() { return isOn() && faceBuilt; }
+
+    private static void buildFace(TextureManager tm) {
+        NativeImage out = new NativeImage(2048, 2048, false);
+        for (int y = 0; y < 2048; y++) {
+            for (int x = 0; x < 2048; x++) out.setPixel(x, y, 0);
         }
-        try (InputStream in = mc.getResourceManager().getResourceOrThrow(id).open()) {
-            return NativeImage.read(in);
-        } catch (Throwable ignored) {
-            return null;
+        NativeImage face = scaled(photo, 256, 256, true);
+        for (int y = 0; y < 256; y++) {
+            for (int x = 0; x < 256; x++) out.setPixel(256 + x, 256 + y, face.getPixel(x, y));
         }
+        face.close();
+        tm.register(FACE_ID, new DynamicTexture(() -> "manik daniel face", out));
+        faceBuilt = true;
     }
 
     private DanielClient() {}

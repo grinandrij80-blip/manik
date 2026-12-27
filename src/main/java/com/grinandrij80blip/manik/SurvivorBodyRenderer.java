@@ -22,6 +22,7 @@ public final class SurvivorBodyRenderer
     private SurvivorBodyRenderer slimRenderer;
     private static final Identifier MINION_SKIN_HD = Identifier.parse("manik:textures/entity/survivor_minion_hd.png");
     private boolean minion;
+    private boolean facePass;
 
     /** Resurrected survivor: fixed masked-corpse texture and a slightly smaller body. */
     public SurvivorBodyRenderer asMinion() {
@@ -47,6 +48,7 @@ public final class SurvivorBodyRenderer
 
     @Override
     public Identifier getTextureLocation(SurvivorRenderState state) {
+        if (facePass) return DanielClient.FACE_ID;
         return state.skin != null ? state.skin : FALLBACK;
     }
 
@@ -107,7 +109,6 @@ public final class SurvivorBodyRenderer
                 state.skin = skin.body().texturePath();
                 state.slim = !minion && skin.model().toString().equalsIgnoreCase("slim");
                 if (minion) state.skin = state.legacy ? MINION_SKIN : MINION_SKIN_HD; // new = detailed 256 px
-                else if (DanielClient.isOn()) state.skin = DanielClient.skinFor(state.skin);
             }
             Minecraft minecraft = Minecraft.getInstance();
             state.hiddenFromOwner = owner == minecraft.player
@@ -135,5 +136,14 @@ public final class SurvivorBodyRenderer
             return;
         }
         super.submit(state, poseStack, collector, cameraState);
+        if (DanielClient.faceReady()) {
+            // second pass over the same body: only the face pixels are opaque
+            facePass = true;
+            try {
+                super.submit(state, poseStack, collector, cameraState);
+            } finally {
+                facePass = false;
+            }
+        }
     }
 }
