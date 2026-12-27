@@ -14,9 +14,12 @@ jobs:
       - run: gradle build --no-daemon
       - name: Probe
         run: |
-          J=$(find / -name "*.jar" -size +3M 2>/dev/null | while read f; do if unzip -l "$f" 2>/dev/null | grep -q "net/minecraft/client/renderer/texture/TextureManager.class"; then echo "$f"; fi; done | head -3)
-          echo "FOUND: $J"
-          CP=$(echo "$J" | tr '\n' ':')
-          for c in net.minecraft.client.renderer.texture.TextureManager net.minecraft.client.renderer.texture.DynamicTexture net.minecraft.client.renderer.texture.SimpleTexture net.minecraft.client.renderer.texture.ReloadableTexture net.minecraft.client.renderer.texture.AbstractTexture com.mojang.blaze3d.platform.NativeImage net.minecraft.client.renderer.SkyRenderer net.minecraft.client.gui.screens.inventory.AbstractContainerScreen net.minecraft.client.gui.screens.inventory.InventoryScreen; do echo "=== $c"; javap -p -cp "$CP" $c 2>&1 | head -90; done
-          echo "=== sky textures"; for j in $(echo "$J"); do unzip -l $j 2>/dev/null | grep -E "environment/.*(sun|moon)" ; done
-          echo "=== container bg"; for j in $(echo "$J"); do unzip -l $j 2>/dev/null | grep -E "textures/gui/container/inventory|gui/sprites/container/inventory" ; done
+          R=/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/forge/net/minecraftforge/forge/1.21.11-61.1.5/official/1.21.11/recompiled.jar
+          C=/home/runner/.gradle/caches/minecraftforge/forgegradle/mavenizer/caches/minecraft_tasks/1.21.11/client.jar
+          F=$(find /home/runner/.gradle -name "forge-1.21.11-61.1.5-userdev.jar" | head -1)
+          CP="$R:$C:$F:$(find /home/runner/.gradle -name 'forge-1.21.11-61.1.5*.jar' | tr '\n' ':')"
+          echo "== assets"; unzip -l $C | grep -E "assets/minecraft/(textures/environment|textures/gui/container/inventory|atlases/celestials|textures/atlas)" | awk '{print $4}'
+          unzip -p $C assets/minecraft/atlases/celestials.json
+          echo "== pack classes"
+          for c in net.minecraft.server.packs.PackResources net.minecraft.server.packs.AbstractPackResources net.minecraft.server.packs.PackLocationInfo net.minecraft.server.repository.Pack net.minecraft.server.repository.Pack\$ResourcesSupplier net.minecraft.server.repository.PackSelectionConfig net.minecraft.server.repository.RepositorySource net.minecraft.server.packs.metadata.pack.PackMetadataSection net.minecraft.server.packs.resources.IoSupplier net.minecraftforge.event.AddPackFindersEvent net.minecraftforge.client.event.ScreenEvent\$BackgroundRendered net.minecraft.client.gui.GuiGraphics net.minecraft.server.packs.PackType net.minecraft.server.packs.repository.Pack net.minecraft.server.packs.repository.PackSource net.minecraft.client.Minecraft; do echo "=== $c"; javap -p -cp "$CP" "$c" 2>&1 | grep -v lambda | head -70; done
+          echo "== AddPackFindersEvent"; unzip -l $F | grep -i -E "AddPackFinders|ScreenEvent" | head
