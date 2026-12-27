@@ -89,12 +89,12 @@ public final class ManikBlocks {
     public static final RegistryObject<Item> EXIT_DOOR_ITEM = ITEMS.register("exit_door",
             () -> new BlockItem(EXIT_DOOR.get(), new Item.Properties().setId(ITEMS.key("exit_door"))));
     public static final RegistryObject<Item> TRAP_ITEM = ITEMS.register("trap",
-            () -> new ManikTrapItem(TRAP.get(), new Item.Properties()
-                    .setId(ITEMS.key("trap")).stacksTo(16)));
+            () -> new ManikTrapItem(TRAP.get(), AdventurePlace.on(new Item.Properties()
+                    .setId(ITEMS.key("trap")).stacksTo(16))));
 
     public static final RegistryObject<Item> HAND_TRAP_ITEM = ITEMS.register("hand_trap",
-            () -> new ManikTrapItem(HAND_TRAP.get(), new Item.Properties()
-                    .setId(ITEMS.key("hand_trap")).stacksTo(16)));
+            () -> new ManikTrapItem(HAND_TRAP.get(), AdventurePlace.on(new Item.Properties()
+                    .setId(ITEMS.key("hand_trap")).stacksTo(16))));
 
     private ManikBlocks() {}
 }

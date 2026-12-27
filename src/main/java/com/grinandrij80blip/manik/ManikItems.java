@@ -36,9 +36,9 @@ public final class ManikItems {
                     .stacksTo(1)));
 
     public static final RegistryObject<Item> TRIPWIRE = ITEMS.register("tripwire",
-            () -> new TripwireItem(new Item.Properties()
+            () -> new TripwireItem(AdventurePlace.on(new Item.Properties()
                     .setId(ITEMS.key("tripwire"))
-                    .stacksTo(1)));
+                    .stacksTo(1))));
 
     public static final RegistryObject<Item> MACADAMIA = ITEMS.register("macadamia",
             () -> new MacadamiaItem(new Item.Properties()

@@ -301,7 +301,7 @@ public final class ExitManager {
     public static void reset(MinecraftServer server) {
         for (UUID id : ESCAPED) {
             ServerPlayer player = server.getPlayerList().getPlayer(id);
-            if (player != null) player.setGameMode(server.getDefaultGameType());
+            if (player != null) player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
         }
         ESCAPED.clear();
         DEAD.clear();

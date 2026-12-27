@@ -571,7 +571,7 @@ public final class ExtraManiacs {
         SpectatorManager.release(dead);
         dead.removeTag("manik_survivor");
         dead.addTag("manik_minion");
-        dead.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        dead.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
         dead.getInventory().clearContent();
         dead.getInventory().setItem(0, new ItemStack(ManikItems.DAGGER.get()));
         dead.setHealth(dead.getMaxHealth());

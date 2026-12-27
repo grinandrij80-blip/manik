@@ -33,7 +33,7 @@ public final class RoundCleanup {
             player.getInventory().clearContent();
             player.removeAllEffects();
             player.clearFire();
-            player.setGameMode(GameType.SURVIVAL);
+            player.setGameMode(GameType.ADVENTURE);
             if (!player.isAlive()) continue; // respawns normally
 
             player.setHealth(player.getMaxHealth());

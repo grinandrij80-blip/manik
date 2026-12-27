@@ -276,6 +276,7 @@ public final class GameCommands {
             boolean killer = i < killers;
             if (!killer) survivorIds.add(player.getUUID());
             BlockPos spawn = killer ? killerSpawns.get(i) : survivorSpawns.get(i - killers);
+            player.setGameMode(net.minecraft.world.level.GameType.ADVENTURE);
             player.removeTag("manik_killer");
             player.removeTag("manik_survivor");
             player.addTag(killer ? "manik_killer" : "manik_survivor");

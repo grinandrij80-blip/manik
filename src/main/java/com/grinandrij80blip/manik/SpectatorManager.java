@@ -76,7 +76,7 @@ public final class SpectatorManager {
     public static void releaseAll(MinecraftServer server) {
         for (UUID id : new java.util.ArrayList<>(LOCKED)) {
             ServerPlayer p = server.getPlayerList().getPlayer(id);
-            if (p != null && p.isAlive()) p.setGameMode(GameType.SURVIVAL);
+            if (p != null && p.isAlive()) p.setGameMode(GameType.ADVENTURE);
         }
         LOCKED.clear();
         DEATH_POS.clear();
