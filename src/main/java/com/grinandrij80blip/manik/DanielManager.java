@@ -8,9 +8,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.storage.LevelResource;
 
-import java.awt.RenderingHints;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -40,29 +37,31 @@ public final class DanielManager {
         return null;
     }
 
-    /** Reads daniel.png, crops it to a square and scales it to 256x256. */
+    private static String lastProblem = "";
+
+    /** Reads daniel.png as it is; the client decodes, crops and scales it. */
     private static boolean loadPhoto(MinecraftServer server) {
         photo = null;
         try {
             Path path = find(server);
-            if (path == null) return false;
-            BufferedImage src = javax.imageio.ImageIO.read(path.toFile());
-            if (src == null) return false;
-            int size = Math.min(src.getWidth(), src.getHeight());
-            int x = (src.getWidth() - size) / 2;
-            int y = (src.getHeight() - size) / 3;
-            BufferedImage out = new BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB);
-            var g = out.createGraphics();
-            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-            g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-            g.drawImage(src.getSubimage(x, y, size, size), 0, 0, 256, 256, null);
-            g.dispose();
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            javax.imageio.ImageIO.write(out, "png", bytes);
-            photo = bytes.toByteArray();
+            if (path == null) {
+                Path world = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+                lastProblem = "Файл daniel.png не знайдено. Шукав тут: " + world.resolve("daniel.png") + " і тут: "
+                        + (world.getParent() == null ? "-" : world.getParent().resolve("daniel.png"))
+                        + ". Якщо файл називається daniel.png.png, вимкни приховування розширень у Windows і перейменуй його.";
+                return false;
+            }
+            long size = Files.size(path);
+            if (size > 3_000_000L) {
+                lastProblem = "Файл " + path + " завеликий (" + size / 1000 + " КБ). Потрібно менше 3 МБ.";
+                return false;
+            }
+            photo = Files.readAllBytes(path);
+            lastProblem = "";
             return true;
-        } catch (Throwable ignored) {
+        } catch (Throwable e) {
             photo = null;
+            lastProblem = "Не вдалося прочитати daniel.png: " + e;
             return false;
         }
     }
@@ -84,8 +83,7 @@ public final class DanielManager {
     private static int set(CommandSourceStack src, boolean value) {
         MinecraftServer server = src.getServer();
         if (value && !loadPhoto(server)) {
-            src.sendFailure(Component.literal("Нема файлу daniel.png. Поклади фото в папку сервера (де лежить папка світу) "
-                    + "або в саму папку світу під назвою daniel.png і повтори."));
+            src.sendFailure(Component.literal(lastProblem));
             return 0;
         }
         on = value;

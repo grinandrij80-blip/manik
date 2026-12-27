@@ -81,9 +81,19 @@ public final class DanielClient {
         parts = null;
         try {
             if (photo != null) photo.close();
-            photo = NativeImage.read(all);
+            NativeImage raw = NativeImage.read(all);
+            int side = Math.min(raw.getWidth(), raw.getHeight());
+            int cx = (raw.getWidth() - side) / 2, cy = (raw.getHeight() - side) / 3;
+            NativeImage square = new NativeImage(side, side, false);
+            for (int y = 0; y < side; y++) {
+                for (int x = 0; x < side; x++) square.setPixel(x, y, raw.getPixel(cx + x, cy + y));
+            }
+            raw.close();
+            photo = scaled(square, 256, 256, true);
+            NativeImage forTexture = scaled(square, 256, 256, true);
+            square.close();
             Minecraft.getInstance().getTextureManager().register(PHOTO_ID,
-                    new DynamicTexture(() -> "manik daniel photo", NativeImage.read(all)));
+                    new DynamicTexture(() -> "manik daniel photo", forTexture));
             if (on) apply(true);
         } catch (Exception ignored) {
         }
