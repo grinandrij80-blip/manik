@@ -62,9 +62,9 @@ public final class ManikItems {
     public static final RegistryObject<Item> DAGGER = ITEMS.register("dagger",
             () -> new Item(new Item.Properties().setId(ITEMS.key("dagger")).stacksTo(1)));
     public static final RegistryObject<Item> CANDLE_ITEM = ITEMS.register("candle_item",
-            () -> new ExtraItems.CandleItem(new Item.Properties().setId(ITEMS.key("candle_item")).stacksTo(1)));
+            () -> new ExtraItems.CandleItem(AdventurePlace.on(new Item.Properties().setId(ITEMS.key("candle_item")).stacksTo(1))));
     public static final RegistryObject<Item> MINI_HIVE = ITEMS.register("mini_hive",
-            () -> new ExtraItems.MiniHive(new Item.Properties().setId(ITEMS.key("mini_hive")).stacksTo(1)));
+            () -> new ExtraItems.MiniHive(AdventurePlace.on(new Item.Properties().setId(ITEMS.key("mini_hive")).stacksTo(1))));
     public static final RegistryObject<Item> HONEY_BOTTLE = ITEMS.register("honey_bottle",
             () -> new ExtraItems.Honey(new Item.Properties().setId(ITEMS.key("honey_bottle")).stacksTo(16)));
 
